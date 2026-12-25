@@ -7,7 +7,7 @@ for b in B:
     b['yr']=b['y']
     for s in b['s']: s['x'],s['y']=round(X(s.pop('lo')),1),round(Y(s.pop('la')),1)
     b['x'],b['y']=round(X(b['at'][1]),1),round(Y(b['at'][0]),1); del b['at']
-T='''<!DOCTYPE html>
+T=r'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>The map library</title>
 <meta name="claude:search" content="A library of travel and history books shown on a world map. Covers are pinned where each story takes place, with a shelf to browse below. Tap a book to open its map, follow the route stop by stop and find the full text. Includes a full atlas for The Golden Trade of the Moors. Ultramarine seas and saffron land, like an old sea chart.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -34,14 +34,20 @@ h1,h2{font-family:Almendra,serif;color:var(--gold);line-height:1.08;margin:0}
 </style></head><body>
 <div id="st"><svg id="map" aria-hidden="true"><path d="@@LAND@@" fill="#ecc56c" stroke="#8cc3ea" stroke-width="5" stroke-opacity=".45" fill-rule="evenodd"/><path d="@@LAND2@@" fill="none" stroke="#1b1430" stroke-width="1"/><path d="@@RIV@@" fill="none" stroke="#2f66bd" stroke-width="1" opacity=".6"/><g id="rts"></g></svg><svg id="ld" aria-hidden="true"></svg><div id="pins"></div></div>
 <style>
-#hd{position:fixed;left:0;right:0;top:0;padding:calc(12px + var(--st)) 16px 12px;background:var(--red);border-bottom:2px solid var(--gold);z-index:4}#hd h1{font-size:32px}#hd p{margin:2px 0 0;color:#ffe3cd}
+#hd{position:fixed;left:0;right:0;top:0;padding:calc(12px + var(--st)) 16px 12px;background:var(--red);border-bottom:2px solid var(--gold);z-index:4}#hd{display:flex;align-items:center;justify-content:space-between;gap:16px}#hd h1{font-size:32px}#hd p{margin:2px 0 0;color:#ffe3cd}
 #sh{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--deep);border-top:2px solid var(--gold);padding:12px 0 calc(12px + var(--sb))}
 #rw{display:flex;gap:14px;overflow-x:auto;padding:4px 16px 8px;scroll-snap-type:x proximity;scroll-padding:16px;scrollbar-width:none}
 .bk{flex:none;width:104px;padding:0;border:0;background:none;scroll-snap-align:start;text-align:left}.bk span{display:block;height:154px;transition:transform .2s}.bk:hover span,.bk:focus-visible span{transform:translateY(-5px)}
 </style>
-<header id="hd"><h1>The map library</h1><p>Tap a book to open its map.</p></header>
+<header id="hd"><div><h1>The map library</h1><p>Tap a book to open its map.</p></div><button id="ab" hidden>Add a book</button></header>
+<dialog id="dg" aria-labelledby="dt"><form id="fm"><h2 id="dt">Add a book</h2><p id="dm">Photograph the front cover. We work out which book it is, research where it goes, and draw its map.</p><label id="pl" for="ph"><img id="pv" alt="" hidden><span id="pt">Take or choose a photo</span></label><input id="ph" type="file" accept="image/*"><p class="k" id="dk">Your photo is only used to identify the book. We delete it afterwards and draw a new cover.</p><div class="go"><button id="sb" class="m" disabled>Make the map</button><button id="cl" type="button">Close</button></div></form></dialog>
+<button id="pg" hidden aria-live="polite"></button>
 <nav id="sh" aria-label="Bookshelf"><div id="rw"></div></nav>
 <style>
+#ab{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:3px;background:var(--gold);color:#1b1430;font-weight:700}
+#dg{width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);border:2px solid var(--gold);background:var(--red);color:var(--pale);padding:18px}#dg::backdrop{background:#0a1c45cc}#dg h2{font-size:28px}#dg p{margin:8px 0 0}#dg .k{font-size:15px;color:#ffd9c0}
+#pl{display:grid;place-items:center;min-height:180px;margin-top:14px;border:2px dashed var(--gold);border-radius:3px;cursor:pointer;padding:10px;text-align:center}#pl:focus-within{outline:3px solid #fff}#pv{max-height:220px;max-width:100%;border-radius:2px}#ph{position:absolute;opacity:0;width:1px;height:1px}#sb:disabled{opacity:.5;cursor:default}
+#pg{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(218px + var(--sb));width:max-content;max-width:calc(100% - 24px);min-height:44px;padding:8px 18px;border:2px solid var(--gold);border-radius:24px;background:var(--deep);color:var(--pale)}
 #bb{position:fixed;z-index:4;left:12px;top:calc(12px + var(--st));height:48px;padding:0 20px 0 14px;border-radius:24px;border:2px solid var(--gold);background:var(--red);box-shadow:0 3px 0 #0a1c45}
 #card{position:fixed;z-index:4;left:12px;bottom:calc(12px + var(--sb));width:min(430px,calc(100% - 24px));max-height:46%;overflow-y:auto;overscroll-behavior:contain;background:var(--red);border:2px solid var(--gold);box-shadow:0 5px 0 #0a1c45;padding:14px 16px}
 #card .h{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;align-items:start}#card h2{font-size:25px}#card p{margin:6px 0 0}#card .k{font-size:15px;color:#ffd9c0;margin:3px 0 0}
@@ -66,13 +72,14 @@ canoe:'<path d="M0 98L16 66 30 98ZM20 98L38 60 56 98ZM62 98L78 68 96 98Z" fill="
 moon:'<circle cx="64" cy="82" r="21" fill="#d2301c"/><path d="M0 116Q24 92 46 110T100 104V148H0Z" fill="#23306b"/><path d="M10 122Q40 112 58 126T100 130" fill="none" stroke="#e9e2cf" stroke-width="2" stroke-dasharray="4 4"/><path d="M26 108V80M26 88l-10-6M26 94l11-7M26 82l7-6" stroke="#1b1430" stroke-width="2.4" stroke-linecap="round"/>',
 ice:'<path d="M0 104L24 96 44 106 70 95 100 105V148H0Z" fill="#fff"/><path d="M12 148L28 116 40 148ZM56 148L74 112 92 148Z" fill="#8fb9d0"/><g stroke="#12305c" stroke-width="2.400" fill="none"><path d="M30 103L24 54M48 104L45 46M66 101L67 54M17 64l18-2M16 76l20-2M36 58h18M35 72h20M60 64h15M60 76h16"/></g><path d="M16 98Q46 108 82 96L76 110H26Z" fill="#12305c"/>'};
 const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const jacket=b=>{const n=b.tl.length,z=n===1?28:n===2?21:Math.min(17,150/Math.max(...b.tl.map(t=>t.length))),a=b.al||b.a;return`<svg viewBox="0 0 100 148" aria-hidden="true"><path d="M0 0H100V148H0Z" fill="${b.c}"/>${M[b.m]}${b.tl.map((t,i)=>`<text x="50" y="${(n===1?36:n===2?27:20)+i*z*.98}" text-anchor="middle" font-family="Almendra,serif" font-weight="700" font-size="${z}" fill="${b.f}">${esc(t)}</text>`).join('')}<path d="M0 131H100V148H0Z" fill="${b.c}"/><text x="50" y="142.500" text-anchor="middle" font-family="Alegreya Sans,sans-serif" font-weight="700" font-size="${Math.min(9.5,170/a.length)}" fill="${b.f}">${esc(a)}</text><path d="M4 0V148" stroke="#000" stroke-opacity=".22" stroke-width="2"/><path d="M.5.5H99.5V147.500H.5Z" fill="none" stroke="#fff" stroke-opacity=".35"/></svg>`};
+const jacket=b=>{const n=b.tl.length,z=n===1?Math.min(28,150/b.tl[0].length*.95):n===2?21:Math.min(17,150/Math.max(...b.tl.map(t=>t.length))),a=b.al||b.a;return`<svg viewBox="0 0 100 148" aria-hidden="true"><path d="M0 0H100V148H0Z" fill="${b.c}"/>${M[b.m]||''}${b.tl.map((t,i)=>`<text x="50" y="${(n===1?36:n===2?27:20)+i*z*.98}" text-anchor="middle" font-family="Almendra,serif" font-weight="700" font-size="${z}" fill="${b.f}">${esc(t)}</text>`).join('')}<path d="M0 131H100V148H0Z" fill="${b.c}"/><text x="50" y="142.500" text-anchor="middle" font-family="Alegreya Sans,sans-serif" font-weight="700" font-size="${Math.min(9.5,170/a.length)}" fill="${b.f}">${esc(a)}</text><path d="M4 0V148" stroke="#000" stroke-opacity=".22" stroke-width="2"/><path d="M.5.5H99.5V147.500H.5Z" fill="none" stroke="#fff" stroke-opacity=".35"/></svg>`};
 /* routes; long Pacific legs run off one edge and back on the other */
 function line(s){let d='M'+s[0].x+' '+s[0].y;for(let i=1;i<s.length;i++){const a=s[i-1],b=s[i],dx=b.x-a.x;if(Math.abs(dx)>1800){const e=dx<0?W:0,bx=b.x+(dx<0?W:-W),y=a.y+(b.y-a.y)*(e-a.x)/(bx-a.x);d+=`L${e} ${y}M${W-e} ${y}L${b.x} ${b.y}`}else d+=`Q${(a.x+b.x)/2-(b.y-a.y)*.07} ${(a.y+b.y)/2+dx*.07} ${b.x} ${b.y}`}return d}
 const RC={'narrow-road':'#ff5a45','south':'#dff3ff','odyssey':'#ff8a5c','eighty-days':'#ffd34d','golden-trade':'#c2183f','mungo-park':'#1f8a5a','lewis-clark':'#8a4b1c','marco-polo':'#e8641c','ibn-battuta':'#0f8593','beagle':'#7fe0dc'};
-B.forEach(b=>{for(const c of['rc','rt']){const p=document.createElementNS(NS,'path');p.setAttribute('d',line(b.s));p.setAttribute('class',c);if(c==='rt')p.style.stroke=RC[b.id];p.dataset.b=b.id;$('rts').append(p)}
+function add(b){for(const c of b.k==='places'?[]:['rc','rt']){const p=document.createElementNS(NS,'path');p.setAttribute('d',line(b.s));p.setAttribute('class',c);if(c==='rt')p.style.stroke=RC[b.id]||b.r;p.dataset.b=b.id;$('rts').append(p)}
  const e=document.createElement('button');e.className='cv';e.innerHTML=jacket(b);e.setAttribute('aria-label',b.t+' by '+b.a);e.dataset.b=b.id;b.el=e;$('pins').append(e);
- const s=document.createElement('button');s.className='bk';s.innerHTML='<span>'+jacket(b)+'</span>';s.setAttribute('aria-label',b.t+' by '+b.a);s.onclick=()=>go(b.id);s.onpointerenter=e=>e.pointerType==='mouse'&&hot(b.id);s.onpointerleave=()=>hot(null);s.onfocus=()=>s.matches(':focus-visible')&&hot(b.id);$('rw').append(s)});
+ const s=document.createElement('button');s.className='bk';s.innerHTML='<span>'+jacket(b)+'</span>';s.setAttribute('aria-label',b.t+' by '+b.a);s.onclick=()=>go(b.id);s.onpointerenter=e=>e.pointerType==='mouse'&&hot(b.id);s.onpointerleave=()=>hot(null);s.onfocus=()=>s.matches(':focus-visible')&&hot(b.id);b.bk=s;$('rw').append(s)}
+B.forEach(add);
 function hot(id){if(cur)return;map.classList.toggle('hot',!!id);map.querySelectorAll('[data-b]').forEach(p=>p.classList.toggle('on',p.dataset.b===id))}
 /* view */
 let cur=null,stop_=-1,v={x:0,y:0,k:.1},raf=0,an=0,ok=0;const MX=26,bx=()=>({w:st.clientWidth,h:st.clientHeight});
@@ -98,8 +105,8 @@ const mk=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;
 const btn=(t,f,c)=>{const e=mk('button',t,c);e.onclick=f;return e};
 function sheet(){const b=cur,c=$('card'),L=b.s.filter(s=>s.n),s=b.s[stop_],i=L.indexOf(s);c.textContent='';c.hidden=false;c.scrollTop=0;const h=mk('div',null,'h'),j=mk('div');j.innerHTML=jacket(b);const r=mk('div');h.append(j,r);
  if(s)r.append(mk('h2',s.n),mk('p',`Stop ${i+1} of ${L.length}`,'k'),mk('p',s.t));else r.append(mk('h2',b.t),mk('p',`${b.a}, ${b.yr}`,'k'),mk('p',b.n));
- const g=mk('div',null,'go');if(b.atlas)g.append(btn('Open the full atlas',atlas,'m'));else{if(s&&i>0)g.append(btn('Back',()=>visit(L[i-1])));if(i<L.length-1)g.append(btn(s?'Next stop':'Follow the route',()=>visit(L[i+1]),'m'));if(s)g.append(btn('Whole route',()=>visit(null)))}
- if(b.u&&!s||b.u&&i===L.length-1){const a=mk('a',b.ul);a.href=b.u;a.target='_blank';a.rel='noopener';g.append(a)}c.append(h,g)}
+ const g=mk('div',null,'go');if(b.atlas)g.append(btn('Open the full atlas',atlas,'m'));else{if(s&&i>0)g.append(btn('Back',()=>visit(L[i-1])));if(i<L.length-1)g.append(btn(s?'Next stop':b.k==='places'?'Tour the places':'Follow the route',()=>visit(L[i+1]),'m'));if(s)g.append(btn(b.k==='places'?'All places':'Whole route',()=>visit(null)))}
+ if(b.u&&!s||b.u&&i===L.length-1){const a=mk('a',b.ul||'Find the full text');a.href=b.u;a.target='_blank';a.rel='noopener';g.append(a)}c.append(h,g)}
 function visit(s){stop_=s?cur.s.indexOf(s):-1;cur.s.forEach(a=>a.el?.classList.toggle('on',a===s));sheet();if(!s)return fitBox(cur.s);const n=cur.s.filter(a=>a.n),d=Math.min(...n.filter(a=>a!==s).map(a=>Math.hypot(a.x-s.x,a.y-s.y)).filter(q=>q>3)),o=room();fly(s.x,s.y,Math.min(MX,Math.max(.5,Math.min(o.w,o.h)*.42/d)),o)}
 function atlas(){if($('fr'))return;const f=mk('iframe');f.id='fr';f.title='The Golden Trade of the Moors atlas';f.src='golden.html#library';document.body.append(f)}
 function open(b){close_();cur=b;stop_=-1;document.body.dataset.v='book';for(const i of['hd','sh'])$(i).hidden=true;$('bb').hidden=false;B.forEach(q=>q.el.hidden=true);$('ld').innerHTML='';map.classList.add('hot','bk1');map.querySelectorAll('[data-b]').forEach(p=>p.classList.toggle('on',p.dataset.b===b.id));
@@ -112,7 +119,7 @@ function route(){const b=B.find(b=>b.id===location.hash.slice(1));if(b){if(b!==c
 addEventListener('hashchange',route);const back=()=>{location.hash='shelf'};$('bb').onclick=back;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)back()});
 /* the atlas asks its library to go back, or to open a book link */
-addEventListener('message',e=>{const f=$('fr');if(!f||e.source!==f.contentWindow)return;if(e.data==='library')back();else if(typeof e.data==='string'&&/^https:\\/\\/(archive\\.org|books\\.google\\.com)\\//.test(e.data)){const a=mk('a');a.href=e.data;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}});
+addEventListener('message',e=>{const f=$('fr');if(!f||e.source!==f.contentWindow)return;if(e.data==='library')back();else if(typeof e.data==='string'&&/^https:\/\/(archive\.org|books\.google\.com)\//.test(e.data)){const a=mk('a');a.href=e.data;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}});
 /* touch and mouse */
 const pt=new Map;let mv=0,down=null,lt=[0,0,0];
 st.addEventListener('pointerdown',e=>{halt();if(!pt.size){mv=0;down=e.target}else mv=99;pt.set(e.pointerId,[e.clientX,e.clientY]);st.setPointerCapture(e.pointerId)});
@@ -122,6 +129,23 @@ const up=e=>{if(!pt.delete(e.pointerId)||pt.size||e.type==='pointercancel'||mv>8
 st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);st.addEventListener('click',e=>{if(e.detail===0)tap(e.target)});
 st.addEventListener('wheel',e=>{e.preventDefault();halt();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)),e.clientX,e.clientY)},{passive:false});
 let sz='';const ro=new ResizeObserver(()=>{const b=bx(),n=b.w+'x'+b.h;if(n!==sz){sz=n;cur?req():home(true)}});ro.observe(st);home(true);route();
+/* books made from cover photos: loaded from the site, added while you wait */
+const PY=l=>{const m=p=>1.25*Math.log(Math.tan(Math.PI/4+.4*p*Math.PI/180));return(m(84)-m(Math.max(-84,Math.min(84,l))))*573},HX=/^#[0-9a-f]{6}$/i;
+function take(b){try{if(!b||B.some(q=>q.id===b.id)||!/^[a-z0-9-]{3,80}$/.test(b.id)||![b.c,b.f,b.r].every(h=>HX.test(h))||!Array.isArray(b.tl)||!b.s.every(s=>isFinite(s.la)&&isFinite(s.lo)))return false;
+ b.x=(b.lo+180)*10;b.y=PY(b.la);b.s.forEach(s=>{s.x=(s.lo+180)*10;s.y=PY(s.la)});if(b.u&&!/^https:\/\//.test(b.u))delete b.u;add(b);B.push(b);b.el.hidden=!!cur;ok=0;return true}catch{return false}}
+const api=(p,o)=>fetch('/api/'+p,o);
+if(/^(www\.)?bookclub\.earth$|\.vercel\.app$|^(localhost|127\.0\.0\.1)$/.test(location.hostname))api('books').then(r=>r.json()).then(d=>{let n=0;for(const b of d.books||[])n+=take(b);if(n&&!cur)home(true);if(d.open)$('ab').hidden=false;route();const j=job();if(j)follow(j)}).catch(()=>{});
+const job=j=>{try{if(j===undefined)return JSON.parse(localStorage.getItem('job'));j?localStorage.setItem('job',JSON.stringify(j)):localStorage.removeItem('job')}catch{return null}};
+let shot=null,busy=false;const say=t=>{$('pg').hidden=!t;$('pg').textContent=t||''};
+const reset=()=>{shot=null;$('fm').reset();$('pv').hidden=true;$('pt').textContent='Take or choose a photo';$('sb').disabled=true;$('dk').textContent='Your photo is only used to identify the book. We delete it afterwards and draw a new cover.'};
+$('ab').onclick=()=>{reset();$('dg').showModal()};$('cl').onclick=()=>$('dg').close();
+/* shrinking the photo also drops its location data */
+$('ph').onchange=async()=>{const f=$('ph').files[0];if(!f)return;try{const i=await createImageBitmap(f),k=Math.min(1,1400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);shot=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));$('pv').src=URL.createObjectURL(shot);$('pv').hidden=false;$('pt').textContent='Tap to change the photo';$('sb').disabled=false}catch{$('dk').textContent='That file could not be opened as a photo. Please try another.'}};
+$('fm').onsubmit=async e=>{e.preventDefault();if(!shot||busy)return;busy=true;$('sb').disabled=true;$('dk').textContent='Sending the photo...';try{const r=await api('submit',{method:'POST',headers:{'Content-Type':'image/jpeg'},body:shot}),d=await r.json();if(!r.ok)throw new Error(d.error);const j={...d,at:Date.now()};job(j);$('dg').close();follow(j)}catch(x){$('dk').textContent=x.message&&!/fetch|JSON/i.test(x.message)?x.message:'The photo did not send. Check your connection and try again.';$('sb').disabled=false}finally{busy=false}};
+async function follow(j){if(Date.now()-j.at>18e5){job(null);return}let d={state:'unknown'};try{d=await(await api('status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run:j.run,token:j.token})})).json()}catch{}
+ if(d.state==='working'||d.state==='unknown'){if(d.stage)say(d.stage+'... This takes a few minutes.');setTimeout(()=>follow(j),4000);return}
+ job(null);if(d.state==='done'&&d.book){take(d.book);const id=d.book.id;say('Your map is ready: '+d.book.t+'. Tap to open it.');$('pg').onclick=()=>{say('');go(id)};if(!cur)home(true);return}
+ say({duplicate:(d.title||'That book')+' is already in the library.',held:'Thanks. '+(d.title||'Your book')+' needs a quick check by a person before it appears.',rejected:d.why}[d.state]||'That one did not work out. Please try again later.');$('pg').onclick=()=>say('')}
 }</script></body></html>'''
 land=open('cache/land.txt').read()
 T=T.replace('<path d="@@LAND@@"','<path id="lnd" d="@@LAND@@"',1).replace('<path d="@@LAND2@@" fill="none" stroke="#1b1430" stroke-width="1"/>','')

@@ -1,0 +1,17 @@
+import { auth, runs } from '@trigger.dev/sdk';
+
+// The token covers one run only, so a visitor can follow nobody else's book.
+export async function POST(request) {
+  const h = { headers: { 'Cache-Control': 'no-store' } };
+  const { run, token } = await request.json().catch(() => ({}));
+  if (typeof token !== 'string' || !/^run_[a-z0-9]+$/i.test(run ?? '')) return Response.json({ state: 'failed' }, { status: 400, ...h });
+  try {
+    const r = await auth.withAuth({ accessToken: token }, () => runs.retrieve(run));
+    if (r.isSuccess) { const o = { ...r.output }; if (o.book) { const { src, ...b } = o.book; o.book = b; } return Response.json(o, h); }
+    if (r.isFailed || r.isCancelled) return Response.json({ state: 'failed' }, h);
+    return Response.json({ state: 'working', stage: r.metadata?.stage ?? 'Waiting for the mapmaker' }, h);
+  } catch (e) {
+    console.error(e);
+    return Response.json({ state: 'unknown' }, { status: 502, ...h });
+  }
+}

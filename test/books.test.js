@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { checkStops, readCover, research } from '../lib/agent.js';
+import { Draft, bookId, contrast, isStatic, textUrl, toBook } from '../lib/book.js';
+
+const draft = { mappable: true, reason: '', title: 'Kon-Tiki', author: 'Thor Heyerdahl', year: '1948', cover_lines: ['Kon-Tiki'], cover_color: '#f0e0b0', cover_text_color: '#ffffff', route_color: '#ff5a45', motif: 'ship', summary: 'Six men cross the Pacific on a balsa raft.', kind: 'route', pin: { lat: -10, lon: -110 },
+  stops: [{ name: 'Callao', modern_place: 'Callao, Peru', lat: -12.05, lon: -77.15, note: 'April 1947. The raft is towed out.', certain: true }, { name: 'Open sea', modern_place: '', lat: -7, lon: -110, note: 'Weeks of drifting.', certain: true }, { name: 'Raroia', modern_place: 'Raroia, French Polynesia', lat: -16.05, lon: -142.4, note: 'August 1947. The raft hits the reef.', certain: true }], full_text_url: 'https://evil.example/x', sources: ['https://en.wikipedia.org/wiki/Kon-Tiki_expedition', 'javascript:alert(1)'] };
+const use = (name, input) => ({ stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 'u', name, input }] });
+const fake = (...replies) => { const calls = []; return { calls, messages: { create: async (p) => { calls.push(structuredClone(p)); return replies.shift(); } } }; };
+
+test('a draft becomes a safe, readable book', () => {
+  const b = toBook(Draft.parse(draft));
+  assert.equal(b.id, 'kon-tiki-heyerdahl'); assert.ok(contrast(b.c, b.f) >= 4.5);
+  assert.equal(b.u, undefined); assert.deepEqual(b.src, ['https://en.wikipedia.org/wiki/Kon-Tiki_expedition']);
+});
+test('markup and off-map coordinates are refused', () => {
+  assert.ok(!Draft.safeParse({ ...draft, title: '<img src=x>' }).success);
+  assert.ok(!Draft.safeParse({ ...draft, pin: { lat: 95, lon: 0 } }).success);
+  assert.ok(!Draft.safeParse({ ...draft, cover_color: 'red;x' }).success);
+});
+test('ids and links', () => {
+  assert.ok(isStatic('The Odyssey')); assert.ok(isStatic('South: The Endurance Expedition')); assert.ok(!isStatic('Kon-Tiki'));
+  assert.equal(bookId('Le Ventre de Paris: a novel', 'Émile Zola'), 'le-ventre-de-paris-zola');
+  assert.ok(textUrl('https://www.gutenberg.org/ebooks/103')); assert.equal(textUrl('http://archive.org/x'), null);
+});
+test('the cover reader sends the photo and returns the title', async () => {
+  const c = fake(use('report_cover', { is_book_cover: true, suitable: true, title: 'Kon-Tiki', author: 'Thor Heyerdahl', confidence: 'high' }));
+  assert.equal((await readCover(c, 'm', { data: Buffer.from('x'), type: 'image/jpeg' })).title, 'Kon-Tiki');
+  assert.equal(c.calls[0].messages[0].content[0].source.data, 'eA==');
+});
+test('research resumes after a pause and sends bad drafts back', async () => {
+  const c = fake({ stop_reason: 'pause_turn', content: [{ type: 'text', text: '...' }] }, use('save_map', { ...draft, stops: draft.stops.slice(0, 1) }), use('save_map', draft));
+  assert.equal((await research(c, 'm', 'Kon-Tiki', 'Heyerdahl')).stops.length, 3);
+  assert.equal(c.calls.length, 3); assert.equal(c.calls[1].messages.at(-1).role, 'assistant');
+  assert.match(c.calls[2].messages.at(-1).content[0].content, /at least 3 stops/);
+});
+test('wrong coordinates are caught', async () => {
+  const f = async (u) => ({ ok: true, json: async () => (u.includes('Callao') ? [{ lat: '-12.06', lon: '-77.14' }] : [{ lat: '10', lon: '10' }]) });
+  const r = await checkStops(draft.stops, { fetch: f, wait: 0 });
+  assert.deepEqual([r.checked, r.far, r.stops.map((s) => s.certain)], [2, 1, [true, false, false]]);
+});
