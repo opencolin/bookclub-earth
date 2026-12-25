@@ -1,0 +1,23 @@
+public/index.html
+  s_03fe5aa264067a::t_25facf4bf20b97 2,5,340
+src/library.py
+  s_03fe5aa264067a::t_e205241f233592 15,50
+src/publish.py
+  s_03fe5aa264067a::t_8b1992d8beae64 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c51628cbc10cfb8f72b4659d69de73b71b603e7f",
+  "prompts": {},
+  "sessions": {
+    "s_03fe5aa264067a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0896d6b2-86da-45d1-a034-d2954602795e",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
