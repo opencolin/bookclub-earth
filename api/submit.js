@@ -1,6 +1,6 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { tasks } from '@trigger.dev/sdk';
-import { mark, paths, putPhoto } from '../lib/store.js';
+import { deletePhoto, mark, paths, putPhoto, remove } from '../lib/store.js';
 
 const MAX = 2_000_000;
 const fail = (status, error) => Response.json({ error }, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -19,17 +19,20 @@ export async function POST(request) {
   const day = new Date().toISOString().slice(0, 10);
   const ip = request.headers.get('x-real-ip') ?? 'unknown';
   const who = createHmac('sha256', process.env.TRIGGER_SECRET_KEY).update(day + ip).digest('hex').slice(0, 20);
+  let id;
   try {
     const used = await paths(`limits/${day}/`);
     if (used.length >= Number(process.env.DAILY_LIMIT ?? 25)) return fail(429, 'The mapmaker is fully booked today. Please try tomorrow.');
     if (used.filter((p) => p.startsWith(`limits/${day}/${who}-`)).length >= Number(process.env.VISITOR_LIMIT ?? 10)) return fail(429, 'You have reached the limit for today. Please try tomorrow.');
-    const id = randomUUID();
+    id = randomUUID();
     await mark(`limits/${day}/${who}-${id}`);
     await putPhoto(id, bytes, type);
     const run = await tasks.trigger('add-book', { photo: id }, { idempotencyKey: id });
     return Response.json({ run: run.id, token: run.publicAccessToken }, { status: 202, headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error(e);
+    // A submission that never started should not cost the visitor a turn or leave their photo behind.
+    if (id) await Promise.allSettled([remove(`limits/${day}/${who}-${id}`), deletePhoto(id)]);
     return fail(502, 'Something went wrong on our side. Please try again.');
   }
 }

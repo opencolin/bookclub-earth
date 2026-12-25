@@ -56,3 +56,8 @@ test('wrong coordinates are caught', async () => {
   const r = await checkStops(draft.stops, { fetch: f, wait: 0 });
   assert.deepEqual([r.checked, r.far, r.stops.map((s) => s.certain)], [2, 1, [true, false, false]]);
 });
+test('books with no Latin letters in the title or name still get ids of their own', () => {
+  const a = bookId('Война и мир', 'Лев Толстой'), b = bookId('Анна Каренина', 'Лев Толстой');
+  assert.match(a, /^[a-z0-9-]{3,80}$/); assert.notEqual(a, b); assert.equal(a, bookId('Война и мир', 'Лев Толстой'));
+  assert.equal(bookId('Kon-Tiki', ''), 'kon-tiki-anon');
+});
