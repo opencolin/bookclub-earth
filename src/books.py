@@ -155,7 +155,9 @@ Stromness|-54.16|-36.71|Three of them cross the mountains and reach a whaling st
 -|-53|-45|
 Punta Arenas|-53.16|-70.91|Base for the rescue. The Yelcho collects all 22 men on 30 August 1916.'''),
 ]
-# Books stay hidden until a complete, freely readable text has been checked.
-B=[b for b in B if not b.get('hide')]
+# Only these books are published. Add an id here (or build with ALL_BOOKS=1) to show another one.
+import os
+SHOW={'golden-trade'}
+B=[b for b in B if not b.get('hide') and (os.environ.get('ALL_BOOKS') or b['id'] in SHOW)]
 for b in B:
     b['s']=[(lambda p:dict(n='' if p[0]=='-' else p[0],la=float(p[1]),lo=float(p[2]),t=p[3]))(l.split('|')) for l in b['s'].splitlines()]

@@ -1,7 +1,7 @@
 """Check every gazetteer entry against the book's own text and write public/atlas/*.json.
 Needs cache/texts.json (see texts.py). Entries the text never names are dropped."""
 from picks import pick
-import json, math, os, re, sys
+import json, math, os, re, shutil, sys
 import places_a, places_b
 from books import B
 from routes import R
@@ -35,7 +35,32 @@ def quote(ps, rx, i_):
             v = len(GOOD.findall(s)) * 3 - abs(len(s) - 150) / 25 - (0 if s[0].isupper() or s[0] in '“"' else 8) - (6 if s[-1] not in '.!?”"' else 0) - ci * .002 + (3 if rx.search(s[:70]) else 0)
             if best is None or v > best[0]: best = (v, ci, s)
     return best
-os.makedirs('../public/atlas', exist_ok=True)
+def snippet(ps, rx):
+    """First fit sentence naming the place, trimmed around the name."""
+    for n, p in enumerate(ps):
+        for s in re.split(r'(?<=[.!?;])\s+', p):
+            h = rx.search(s)
+            if not h or BAD.search(s) or len(s) < 25: continue
+            s = s.replace(' / ', ' '); h = rx.search(s)
+            if not h: continue
+            a, z = max(0, h.start() - 70), min(len(s), h.end() + 85)
+            if a: a = s.find(' ', a) + 1
+            if z < len(s): z = s.rfind(' ', 0, z)
+            if z > a: return ('… ' if a else '') + s[a:z].strip() + (' …' if z < len(s) else '')
+    return ''
+shutil.rmtree('../public/atlas', ignore_errors=True); os.makedirs('../public/atlas')
+shutil.rmtree('../public/text', ignore_errors=True)
+def chapters(i, ch):
+    """Write the book itself in pieces of about 150 KB and return the first chapter number of each piece."""
+    os.makedirs(f'../public/text/{i}'); starts = []; part = []; size = 0
+    def save():
+        json.dump(part, open(f'../public/text/{i}/{len(starts) - 1}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    for k, (t, ps) in enumerate(ch):
+        if not part: starts.append(k)
+        part.append([label(i, t), ps]); size += sum(map(len, ps))
+        if size > 150000: save(); part = []; size = 0
+    if part: save()
+    return starts
 for b in B:
     i = b['id']
     if i not in G: continue
@@ -49,11 +74,11 @@ for b in B:
             hits = [(k, len(rx.findall(' '.join(ps)))) for k, (_, ps) in enumerate(ch)]; o['c'] = sum(h for _, h in hits)
             seen = []
             for k, h in hits:
-                if h and label(i, ch[k][0]) not in [s[0] for s in seen]: seen.append([label(i, ch[k][0]), link(i, k, ch[k][0])])
-            o['nch'] = len(seen); o['ch'] = seen[:8]
+                if h and label(i, ch[k][0]) not in [s[0] for s in seen]: seen.append([label(i, ch[k][0]), k, snippet(ch[k][1], rx)])
+            o['nch'] = len(seen); o['ch'] = seen[:40]; o['rx'] = rx.pattern
             q = quote([(k, p) for k, (_, ps) in enumerate(ch) for p in ps], rx, i) if f[0] not in NOQ else None
             if f[0] in picks: k, t = picks[f[0]]; q = (0, k, t)
-            if q: o['q'] = q[2]; o['qc'], o['qu'] = label(i, ch[q[1]][0]), link(i, q[1], ch[q[1]][0])
+            if q: o['q'] = q[2]; o['qc'], o['qk'] = label(i, ch[q[1]][0]), q[1]
         (P.append(o) if o['c'] else dropped.append(f[0]))
     ix = {p['n']: k for k, p in enumerate(P)}; r = []
     old = [(X(s['lo']), Y(s['la']), s['t']) for s in b['s'] if s['n']]
@@ -65,5 +90,6 @@ for b in B:
         near = min((p for p in P if p['k'] in 'TEW'), key=lambda p: math.dist(o[:2], (p['x'], p['y'])))
         if math.dist(o[:2], (near['x'], near['y'])) < 2.5 and 't' not in near: near['t'] = o[2]
     d = dict(p=P, r=r, src={'ibn-battuta': 'the Arabic Rihla'}.get(i, 'the text'))
+    if ch: d['parts'] = chapters(i, ch); d['toc'] = [label(i, t) for t, _ in ch]; d['ci'] = int(bool(flags)); d['link'] = link(i, 0, ch[0][0]) or ''
     json.dump(d, open(f'../public/atlas/{i}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print(i, len(P), 'places,', len([x for x in r if isinstance(x, int)]), 'stops,', sum('q' in p for p in P), 'quotes, dropped', dropped, os.path.getsize(f'../public/atlas/{i}.json'))

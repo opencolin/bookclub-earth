@@ -2,7 +2,7 @@
 
 A library of travel and history books on a world map. Tap a cover to open its map and follow the route.
 
-- `public/index.html`: the library, with nine books: eight mapped from their complete texts, plus the atlas below
+- `public/index.html`: the library. It currently shows one book, the atlas below. Eight more are mapped from their complete texts and ready in `src/`; add an id to `SHOW` in `src/books.py` to publish one
 - `public/golden.html`: a full atlas for *The Golden Trade of the Moors*, with places, trade routes, conflicts and caravan directions
 
 Both are static pages with no framework. A few small functions and one background task handle new books.
@@ -25,7 +25,7 @@ Run `approve-book` or `remove-book` with `{ "id": "..." }` from the Trigger.dev 
 3. Connect a **private** Vercel Blob store to the Vercel project.
 4. Set the variables in `.env.example`. The task needs `ANTHROPIC_API_KEY` and `BLOB_READ_WRITE_TOKEN` in Trigger.dev. The site needs `TRIGGER_SECRET_KEY` in Vercel.
 
-The button stays hidden until `TRIGGER_SECRET_KEY` is set. Each book uses paid API calls, so set a spend limit on the Claude key as well as `DAILY_LIMIT`.
+The photo form stays closed, and the button points to GitHub issues instead, until `TRIGGER_SECRET_KEY` is set. Each book uses paid API calls, so set a spend limit on the Claude key as well as `DAILY_LIMIT`.
 
 Tests: `npm test`. Types: `npm run check`.
 
@@ -54,6 +54,8 @@ Each book's names were pulled from its complete text, then matched to places in 
 | Travels of Ibn Battuta | Arabic text, OpenITI (place names counted only) |
 
 The Golden Trade of the Moors is under copyright, so its atlas uses general knowledge and a published chapter guide, with links to the Internet Archive's lending copy. A book without a complete, freely readable text stays hidden (`hide=1` in `src/books.py`).
+
+The public-domain texts themselves are split into `public/text/<book>/` so chapters open inside the map, with every mapped name linked back to its place.
 
 ## Accuracy
 
