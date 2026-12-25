@@ -22,7 +22,7 @@ export async function POST(request) {
   try {
     const used = await paths(`limits/${day}/`);
     if (used.length >= Number(process.env.DAILY_LIMIT ?? 25)) return fail(429, 'The mapmaker is fully booked today. Please try tomorrow.');
-    if (used.filter((p) => p.startsWith(`limits/${day}/${who}-`)).length >= Number(process.env.VISITOR_LIMIT ?? 3)) return fail(429, 'You have reached the limit for today. Please try tomorrow.');
+    if (used.filter((p) => p.startsWith(`limits/${day}/${who}-`)).length >= Number(process.env.VISITOR_LIMIT ?? 10)) return fail(429, 'You have reached the limit for today. Please try tomorrow.');
     const id = randomUUID();
     await mark(`limits/${day}/${who}-${id}`);
     await putPhoto(id, bytes, type);
