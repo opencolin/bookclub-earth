@@ -1,0 +1,21 @@
+.env.example
+  s_03fe5aa264067a::t_7d6541fca82914 7
+api/submit.js
+  s_03fe5aa264067a::t_68098f43bba647 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "30b3e3cdc125dc26215d1e515fbe683949bcb030",
+  "prompts": {},
+  "sessions": {
+    "s_03fe5aa264067a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0896d6b2-86da-45d1-a034-d2954602795e",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
