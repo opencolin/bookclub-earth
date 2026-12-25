@@ -1,0 +1,23 @@
+test/books.test.js
+  s_03fe5aa264067a::t_221e2897a3cb79 9-11
+  s_03fe5aa264067a::t_a77e83e6ad9497 29-30,33-41,43,46,49-53
+lib/agent.js
+  s_03fe5aa264067a::t_014f670efc4854 12-17,19-36
+  s_03fe5aa264067a::t_8894da660ef9c9 61,63-64,66-68,70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "03592f188fe7135382a870a01bc32ef6df14fbaa",
+  "prompts": {},
+  "sessions": {
+    "s_03fe5aa264067a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0896d6b2-86da-45d1-a034-d2954602795e",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
