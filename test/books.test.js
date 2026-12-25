@@ -6,7 +6,9 @@ import { Draft, bookId, contrast, isStatic, textUrl, toBook } from '../lib/book.
 const draft = { mappable: true, reason: '', title: 'Kon-Tiki', author: 'Thor Heyerdahl', year: '1948', cover_lines: ['Kon-Tiki'], cover_color: '#f0e0b0', cover_text_color: '#ffffff', route_color: '#ff5a45', motif: 'ship', summary: 'Six men cross the Pacific on a balsa raft.', kind: 'route', pin: { lat: -10, lon: -110 },
   stops: [{ name: 'Callao', modern_place: 'Callao, Peru', lat: -12.05, lon: -77.15, note: 'April 1947. The raft is towed out.', certain: true }, { name: 'Open sea', modern_place: '', lat: -7, lon: -110, note: 'Weeks of drifting.', certain: true }, { name: 'Raroia', modern_place: 'Raroia, French Polynesia', lat: -16.05, lon: -142.4, note: 'August 1947. The raft hits the reef.', certain: true }], full_text_url: 'https://evil.example/x', sources: ['https://en.wikipedia.org/wiki/Kon-Tiki_expedition', 'javascript:alert(1)'] };
 const use = (name, input) => ({ stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 'u', name, input }] });
-const fake = (...replies) => { const calls = []; return { calls, messages: { create: async (p) => { calls.push(structuredClone(p)); return replies.shift(); } } }; };
+const fake = (...replies) => { const calls = []; return { calls, messages: { stream: (p) => ({ finalMessage: async () => { calls.push(structuredClone(p)); return replies.shift(); } }) } }; };
+const cover = { is_book_cover: true, suitable: true, title: 'Kon-Tiki', author: 'Thor Heyerdahl', confidence: 'high' };
+const photo = { data: Buffer.from('x'), type: 'image/jpeg' };
 
 test('a draft becomes a safe, readable book', () => {
   const b = toBook(Draft.parse(draft));
@@ -24,15 +26,30 @@ test('ids and links', () => {
   assert.ok(textUrl('https://www.gutenberg.org/ebooks/103')); assert.equal(textUrl('http://archive.org/x'), null);
 });
 test('the cover reader sends the photo and returns the title', async () => {
-  const c = fake(use('report_cover', { is_book_cover: true, suitable: true, title: 'Kon-Tiki', author: 'Thor Heyerdahl', confidence: 'high' }));
-  assert.equal((await readCover(c, 'm', { data: Buffer.from('x'), type: 'image/jpeg' })).title, 'Kon-Tiki');
+  const c = fake(use('report_cover', cover));
+  assert.equal((await readCover(c, 'm', photo)).title, 'Kon-Tiki');
   assert.equal(c.calls[0].messages[0].content[0].source.data, 'eA==');
 });
+test('the cover reader never forces the tool, and asks again when it is skipped or cut off', async () => {
+  const c = fake({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'That is Kon-Tiki.' }] }, { ...use('report_cover', {}), stop_reason: 'max_tokens' });
+  await assert.rejects(readCover(c, 'm', photo), /No cover report/);
+  assert.equal(c.calls.length, 2); assert.ok(c.calls.every((p) => !('tool_choice' in p)));
+  assert.match(c.calls[1].messages.at(-1).content, /report_cover/);
+  const d = fake({ ...use('report_cover', {}), stop_reason: 'max_tokens' }, use('report_cover', cover));
+  assert.equal((await readCover(d, 'm', photo)).title, 'Kon-Tiki');
+  assert.deepEqual([d.calls[1].messages.at(-1).content[0].tool_use_id, d.calls[1].messages.at(-1).content[0].is_error], ['u', true]);
+});
 test('research resumes after a pause and sends bad drafts back', async () => {
-  const c = fake({ stop_reason: 'pause_turn', content: [{ type: 'text', text: '...' }] }, use('save_map', { ...draft, stops: draft.stops.slice(0, 1) }), use('save_map', draft));
+  const c = fake({ stop_reason: 'pause_turn', content: [{ type: 'text', text: '...' }], container: { id: 'box' } }, use('save_map', { ...draft, stops: draft.stops.slice(0, 1) }), use('save_map', draft));
   assert.equal((await research(c, 'm', 'Kon-Tiki', 'Heyerdahl')).stops.length, 3);
   assert.equal(c.calls.length, 3); assert.equal(c.calls[1].messages.at(-1).role, 'assistant');
+  assert.deepEqual([c.calls[0].container, c.calls[1].container, c.calls[2].container], [undefined, 'box', 'box']);
   assert.match(c.calls[2].messages.at(-1).content[0].content, /at least 3 stops/);
+});
+test('a map from a cut-off reply is not used', async () => {
+  const c = fake({ ...use('save_map', draft), stop_reason: 'max_tokens' }, use('save_map', draft));
+  assert.equal((await research(c, 'm', 'Kon-Tiki', 'Heyerdahl')).stops.length, 3);
+  assert.equal(c.calls.length, 2); assert.match(c.calls[1].messages.at(-1).content[0].content, /cut off/);
 });
 test('wrong coordinates are caught', async () => {
   const f = async (u) => ({ ok: true, json: async () => (u.includes('Callao') ? [{ lat: '-12.06', lon: '-77.14' }] : [{ lat: '10', lon: '10' }]) });
