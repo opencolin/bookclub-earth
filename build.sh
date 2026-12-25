@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rebuilds public/index.html and public/golden.html. Needs Python 3 with: pip install shapely numpy pillow
+# Rebuilds public/index.html. Needs Python 3 with: pip install shapely numpy pillow
 set -e
 cd "$(dirname "$0")/src"; mkdir -p cache
 get() { [ -s "cache/$1" ] || curl -sSfL -o "cache/$1" "$2"; }

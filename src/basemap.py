@@ -1,11 +1,11 @@
 """World coastline and rivers for the library map, from Natural Earth."""
 import json, math
-from shapely.geometry import shape
+from shapely.geometry import shape, box
 X = lambda lo: (lo + 180) * 10
-m = lambda p: 1.25 * math.log(math.tan(math.pi / 4 + .4 * math.radians(p)))
-Y = lambda la: (m(84) - m(max(-84, min(84, la)))) * 573
+Y = lambda la: (84 - max(-84, min(84, la))) * 411 / 38.1
+ATLAS = box(-26.9, 3.1, 35.9, 45.9)  # drawn in finer detail by atlas_map.py
 load = lambda f: json.load(open(f'cache/{f}.geojson'))['features']
-line = lambda c: 'M' + 'L'.join(f'{X(u):.1f} {Y(v):.1f}' for u, v in c)
+line = lambda c: 'M' + 'L'.join(f'{X(u):.2f} {Y(v):.2f}' for u, v in c)
 d = ''
 for x in load('ne_50m_land'):
     g = shape(x['geometry'])
@@ -18,7 +18,7 @@ open('cache/land.txt', 'w').write(d)
 r = ''
 for x in load('ne_50m_rivers_lake_centerlines'):
     if x['properties'].get('scalerank', 9) <= 4 and x['geometry']:
-        g = shape(x['geometry']).simplify(.03)
+        g = shape(x['geometry']).simplify(.03).difference(ATLAS)
         for l in getattr(g, 'geoms', [g]):
-            if len(l.coords) > 1: r += line(l.coords)
+            if not l.is_empty and len(l.coords) > 1: r += line(l.coords)
 open('cache/riv.txt', 'w').write(r)

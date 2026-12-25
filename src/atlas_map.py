@@ -261,7 +261,9 @@ WZ='<g id="wz" class="off">'
 for t_,la,lo,rx,ry,dy in (('Bure: Bovill',11.7,-9.7,1.5,1.0,1.75),('Bambuk: usual view, with Bure',13.6,-11.4,1.5,1.35,-1.6),('Inland delta: McIntosh',14.9,-4.3,1.7,1.5,-1.75)):
     WZ+=f'<ellipse cx="{X(lo):.1f}" cy="{Y(la):.1f}" rx="{rx*38.1:.1f}" ry="{ry*41.1:.1f}"/><text x="{X(lo):.1f}" y="{Y(la-dy):.1f}" text-anchor="middle">{t_}</text>'
 WZ+='</g>'
-body=defs2+'\n'.join(ground+frame)+R2+CA+TX+'<g id="labs">'+'\n'.join(labs+cx)+'</g>'+WZ
+# On the site the atlas lies on the world map, so the sea, coast, rhumb lines, title and border stay out.
+plain=lambda l:not(l.startswith('<rect class="sea"') or landd in l and '<g' not in l or rh in l or l.startswith('<g><rect x="36"') or l.startswith('<rect x="7"'))
+body=defs2+'\n'.join(l for l in ground+frame if plain(l))+R2+CA+TX+'<g id="labs">'+'\n'.join(labs+cx)+'</g>'+WZ
 LO={re.search('data-n="([^"]*)"',l).group(1):i for i,l in enumerate(labs)}
 pts=[]
 tier=lambda d:(-style(d)[1] if d['k'] not in 'CSG' else {'C':-29,'G':-21,'S':-18}[d['k']])

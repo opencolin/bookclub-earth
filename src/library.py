@@ -1,8 +1,7 @@
 import json,math
 from books import B
 X=lambda lo:(lo+180)*10
-def Y(la):
-    m=lambda p:1.25*math.log(math.tan(math.pi/4+.4*math.radians(p))); return (m(84)-m(la))*573
+Y=lambda la:(84-la)*411/38.1   # same projection as the atlas, which sits on this map at a scale of 3.81
 import os
 for b in B:
     f=f"../public/atlas/{b['id']}.json"
@@ -16,17 +15,18 @@ T=r'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>The map library</title>
 <meta name="claude:search" content="A library of travel and history books shown on a world map. Covers are pinned where each story takes place, with a shelf to browse below. Tap a book to open its map, follow the route stop by stop and find the full text. Includes a full atlas for The Golden Trade of the Moors. Ultramarine seas and saffron land, like an old sea chart.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,500&family=Almendra:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,500&family=Almendra:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
 :root{color-scheme:dark;--sea:#16357a;--deep:#102a63;--red:#8f1734;--gold:#ffd34d;--pale:#fff3cf;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:var(--sea);color:var(--pale);font:17px/1.4 'Alegreya Sans',system-ui,sans-serif;overflow:hidden}
-button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}:focus-visible{outline:3px solid #fff;outline-offset:2px}
 h1,h2{font-family:Almendra,serif;color:var(--gold);line-height:1.08;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #st{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #map,#ld{position:absolute;inset:0;width:100%;height:100%}#ld{pointer-events:none}
-#map path{vector-effect:non-scaling-stroke}
+#wld path,#rts path{vector-effect:non-scaling-stroke}body:not(.at) :is(#labs,#rnames,#camp,#wz){display:none}#map.bk1 #amap{display:none}
+@@ACSS@@
 .rt{fill:none;stroke-width:2.2;opacity:.85;stroke-linecap:round;stroke-linejoin:round}.rc{fill:none;stroke:#1b1430;stroke-width:4.6;opacity:.45;stroke-linecap:round}
 .hot .rt:not(.on),.hot .rc:not(.on){opacity:.1}.hot.bk1 .rt:not(.on),.hot.bk1 .rc:not(.on){opacity:0}.rt.on{stroke-width:4.4;opacity:1}.rc.on{stroke-width:7.5;opacity:.6}
 .cv{position:absolute;left:0;top:0;padding:0;border:0;background:none;width:46px;height:68px;margin:-34px 0 0 -23px;border-radius:2px;will-change:transform}
@@ -40,7 +40,7 @@ h1,h2{font-family:Almendra,serif;color:var(--gold);line-height:1.08;margin:0}
 .pl.kP i{display:none}.pl.kP b{left:50%;transform:translateX(-50%);color:#8f1734;font-style:italic;font-weight:700}.pl.kW b{color:#123a8c}.pl.kP.on b{background:#8f1734;color:#fff;text-shadow:none;padding:0 8px;border-radius:3px}
 .sp.on{z-index:2}.sp.on i{background:var(--red);color:#fff;border-color:#fff;inset:8px;line-height:24px}
 </style></head><body>
-<div id="st"><svg id="map" aria-hidden="true"><path d="@@LAND@@" fill="#ecc56c" stroke="#8cc3ea" stroke-width="5" stroke-opacity=".45" fill-rule="evenodd"/><path d="@@LAND2@@" fill="none" stroke="#1b1430" stroke-width="1"/><path d="@@RIV@@" fill="none" stroke="#2f66bd" stroke-width="1" opacity=".6"/><g id="rts"></g></svg><svg id="ld" aria-hidden="true"></svg><div id="pins"></div></div>
+<div id="st"><svg id="map" aria-label="World map of books"><defs><linearGradient id="wg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1812">@@STOPS@@</linearGradient></defs><g id="wld"><path d="@@LAND@@" fill="#ecc56c" stroke="#8cc3ea" stroke-width="5" stroke-opacity=".45" fill-rule="evenodd"/><path d="@@LAND2@@" fill="none" stroke="#1b1430" stroke-width="1"/><path d="@@RIV@@" fill="none" stroke="#2f66bd" stroke-width="1" opacity=".6"/></g><g transform="matrix(.2624672 0 0 .2624672 1530 409.92)"><g id="amap">@@ABODY@@</g></g><g id="rts"></g></svg><svg id="ld" aria-hidden="true"></svg><div id="pins"></div></div>
 <style>
 #hd{position:fixed;left:0;right:0;top:0;padding:calc(12px + var(--st)) 16px 12px;background:var(--red);border-bottom:2px solid var(--gold);z-index:4}#hd{display:flex;align-items:center;justify-content:space-between;gap:16px}#hd h1{font-size:32px}#hd p{margin:2px 0 0;color:#ffe3cd}
 #sh{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--deep);border-top:2px solid var(--gold);padding:12px 0 calc(12px + var(--sb))}
@@ -76,8 +76,9 @@ h1,h2{font-family:Almendra,serif;color:var(--gold);line-height:1.08;margin:0}
 </style>
 <button id="bb" hidden>‹ Library</button><nav id="ch" aria-label="Map layers" hidden><button id="ib">Index</button><button data-k="T" aria-pressed="true">Places</button><button data-k="P" aria-pressed="true">Peoples</button><button data-k="M" aria-pressed="true">Land and water</button></nav>
 <aside id="bi" aria-label="Index" hidden><div id="bh"><input id="bq" type="search" placeholder="Search this book" aria-label="Search this book" autocomplete="off"><button id="bc">Close</button></div><div id="bl"></div></aside><section id="card" aria-live="polite" hidden></section><section id="rd" aria-label="The book" hidden><div id="rh"><button id="rp" aria-label="Previous chapter">‹</button><select id="rs" aria-label="Chapter"></select><button id="rn" aria-label="Next chapter">›</button><button id="rc">Close</button></div><div id="rx" tabindex="0"></div></section>
+@@AHTML@@<style id="dyn"></style>
 <script>{
-const B=@@BOOKS@@,W=3600,H=2294,$=i=>document.getElementById(i),st=$('st'),map=$('map'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,NS='http://www.w3.org/2000/svg';
+const B=@@BOOKS@@,W=3600,H=1812,$=i=>document.getElementById(i),st=$('st'),map=$('map'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,NS='http://www.w3.org/2000/svg';
 /* original jackets, drawn for this library */
 const M={
 coin:'<path d="M0 104Q26 84 52 100T100 92V148H0Z" fill="#c9752a"/><path d="M0 116Q30 100 60 114T100 108V148H0Z" fill="#6d0f26"/><circle cx="66" cy="76" r="19" fill="#ffd34d"/><circle cx="66" cy="76" r="13.5" fill="none" stroke="#a8621a" stroke-width="1.6" stroke-dasharray="2.4 2.4"/>',
@@ -95,22 +96,27 @@ const jacket=b=>{const n=b.tl.length,z=n===1?Math.min(28,150/b.tl[0].length*.95)
 /* routes; long Pacific legs run off one edge and back on the other */
 function line(s){let d='M'+s[0].x+' '+s[0].y;for(let i=1;i<s.length;i++){const a=s[i-1],b=s[i],dx=b.x-a.x;if(Math.abs(dx)>1800){const e=dx<0?W:0,bx=b.x+(dx<0?W:-W),y=a.y+(b.y-a.y)*(e-a.x)/(bx-a.x);d+=`L${e} ${y}M${W-e} ${y}L${b.x} ${b.y}`}else d+=`Q${(a.x+b.x)/2-(b.y-a.y)*.07} ${(a.y+b.y)/2+dx*.07} ${b.x} ${b.y}`}return d}
 const RC={'narrow-road':'#ff5a45','south':'#dff3ff','odyssey':'#ff8a5c','eighty-days':'#ffd34d','golden-trade':'#c2183f','mungo-park':'#1f8a5a','lewis-clark':'#8a4b1c','marco-polo':'#e8641c','ibn-battuta':'#0f8593','beagle':'#7fe0dc'};
-function add(b){for(const c of b.k==='places'?[]:['rc','rt']){const p=document.createElementNS(NS,'path');p.setAttribute('d',line(b.s));p.setAttribute('class',c);if(c==='rt')p.style.stroke=RC[b.id]||b.r;p.dataset.b=b.id;$('rts').append(p)}
+function add(b){for(const c of b.atlas||b.k==='places'?[]:['rc','rt']){const p=document.createElementNS(NS,'path');p.setAttribute('d',line(b.s));p.setAttribute('class',c);if(c==='rt')p.style.stroke=RC[b.id]||b.r;p.dataset.b=b.id;$('rts').append(p)}
  const e=document.createElement('button');e.className='cv';e.innerHTML=jacket(b);e.setAttribute('aria-label',b.t+' by '+b.a);e.dataset.b=b.id;b.el=e;$('pins').append(e);
  const s=document.createElement('button');s.className='bk';s.innerHTML='<span>'+jacket(b)+'</span>';s.setAttribute('aria-label',b.t+' by '+b.a);s.onclick=()=>go(b.id);s.onpointerenter=e=>e.pointerType==='mouse'&&hot(b.id);s.onpointerleave=()=>hot(null);s.onfocus=()=>s.matches(':focus-visible')&&hot(b.id);b.bk=s;$('rw').insertBefore(s,$('nb'))}
 B.forEach(add);
 {const s=document.createElement('button');s.id='nb';s.className='bk';s.innerHTML='<span><b>+</b>Add your book</span>';$('rw').append(s);s.onclick=()=>$('ab').click()}
 function hot(id){if(cur)return;map.classList.toggle('hot',!!id);map.querySelectorAll('[data-b]').forEach(p=>p.classList.toggle('on',p.dataset.b===id))}
 /* view */
-let cur=null,sel=null,stop_=-1,lay={T:1,P:1,M:1},v={x:0,y:0,k:.1},raf=0,an=0,ok=0;const MX=26,bx=()=>({w:st.clientWidth,h:st.clientHeight});
+let cur=null,sel=null,stop_=-1,lay={T:1,P:1,M:1},v={x:0,y:0,k:.1},raf=0,an=0,ok=0;const MX=34,bx=()=>({w:st.clientWidth,h:st.clientHeight});
 const room=()=>{const b=bx();if(!cur){const t=innerWidth<900?$('hd').offsetHeight:0;return{x:0,y:t,w:b.w,h:b.h-t-$('sh').offsetHeight}}const c=$('card');return b.w>=900?{x:460,y:20,w:b.w-500,h:b.h-40}:{x:24,y:74,w:b.w-60,h:b.h-c.offsetHeight-100}};
 function relax(){const b=bx(),cw=b.w>=900?70:51,ch=b.w>=900?100:74,p=B.map(q=>({x:q.x*v.k,y:q.y*v.k,ax:q.x*v.k,ay:q.y*v.k})),xl=cw/2+4,xh=W*v.k-cw/2-4;
  for(let n=0;n<260;n++){for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){const a=p[i],c=p[j],dx=c.x-a.x||.1,dy=c.y-a.y||.1,ox=cw-Math.abs(dx),oy=ch-Math.abs(dy);if(ox>0&&oy>0){if(ox/cw<oy/ch){const m=ox/2*Math.sign(dx);a.x-=m;c.x+=m}else{const m=oy/2*Math.sign(dy);a.y-=m;c.y+=m}}}
   for(const a of p){if(n<200){a.x+=(a.ax-a.x)*.03;a.y+=(a.ay-a.y)*.03}a.x=Math.min(xh,Math.max(xl,a.x))}}
  B.forEach((q,i)=>{q.ox=p[i].x-p[i].ax;q.oy=p[i].y-p[i].ay})}
 const cx2=document.createElement('canvas').getContext('2d');
-function draw(){raf=0;const b=bx(),mn=Math.min(b.w/W,cur?.05:1);v.k=Math.min(MX,Math.max(cur?.06:b.w/W*.98,v.k));const w=b.w/v.k,h=b.h/v.k;v.x=w>=W?(W-w)/2:Math.min(W-w*.5,Math.max(-w*.5,v.x));v.y=Math.min(H-h*.35,Math.max(-h*.65,v.y));
- map.setAttribute('viewBox',`${v.x} ${v.y} ${w} ${h}`);const sx=x=>(x-v.x)*v.k,sy=y=>(y-v.y)*v.k;
+/* the atlas wakes up when you zoom into its part of the world, and rests when you zoom out */
+let inA=false,hold=null;const AT=()=>B.find(b=>b.atlas);
+function zone(b){if(cur||!MAP.atlas||!AT())return false;if(hold!==null)return hold;const A=MAP.atlas,k=v.k/3.81,x=(v.x+b.w/2/v.k)*3.81-5829.3,y=(v.y+b.h/2/v.k)*3.81-1561.8;return x>-150&&x<A.W+150&&y>-150&&y<A.H+150&&k>Math.min(b.w/A.W,b.h/A.H)*(inA?A.busy()?.55:.78:.95)}
+function enterA(o){inA=o;document.body.classList.toggle('at',o);for(const i of['hd','sh'])$(i).hidden=o||!!cur;B.forEach(q=>q.el.hidden=o||!!cur);$('ld').innerHTML='';ok=0;MAP.atlas.live(o);if(!cur)try{history.replaceState(null,'',o?'#'+AT().id:'#shelf')}catch{}}
+function toAtlas(){if(cur){close_();$('card').hidden=true;$('bb').hidden=true;hot(null)}halt();hold=true;enterA(true);const b=bx(),big=b.w>=900;fly(((big?1200:860)+5829.3)/3.81,((big?883:1010)+1561.8)/3.81,3.81*(big?Math.max(b.w/2400,b.h/1767):.62),{x:0,y:0,w:b.w,h:b.h},()=>{hold=null})}
+function draw(){raf=0;const b=bx(),mn=Math.min(b.w/W,cur?.05:1);v.k=Math.min(MX,Math.max(cur?.06:b.w/W*.98,v.k));{const o=zone(b);if(o!==inA)enterA(o)}const w=b.w/v.k,h=b.h/v.k;v.x=w>=W?(W-w)/2:Math.min(W-w*.5,Math.max(-w*.5,v.x));v.y=Math.min(H-h*.35,Math.max(-h*.65,v.y));
+ map.setAttribute('viewBox',`${v.x} ${v.y} ${w} ${h}`);const sx=x=>(x-v.x)*v.k,sy=y=>(y-v.y)*v.k;if(!cur)MAP.atlas?.draw();if(inA)return;
  if(!cur){if(Math.abs(v.k/ok-1)>.01){ok=v.k;relax()}let l='';for(const q of B){const x=sx(q.x),y=sy(q.y);q.el.style.transform=`translate(${x+q.ox}px,${y+q.oy}px)`;if(Math.hypot(q.ox,q.oy)>12)l+=`<path d="M${x} ${y}L${x+q.ox} ${y+q.oy}" stroke="#1b1430" stroke-width="3.400"/><path d="M${x} ${y}L${x+q.ox} ${y+q.oy}" stroke="#fff3cf" stroke-width="1.600"/><circle cx="${x}" cy="${y}" r="4" fill="#fff3cf" stroke="#1b1430" stroke-width="1.500"/>`}$('ld').innerHTML=l}
  else{const done=[],dot=[],on0=cur.s[stop_],on=on0&&(on0.el?on0:cur.s.find(a=>a.el&&a.i===on0.i)),L=cur.s.filter(s=>s.el).sort((a,c)=>(c===on)-(a===on)),hit=(r,l)=>l.some(d=>d[0]<r[2]&&d[2]>r[0]&&d[1]<r[3]&&d[3]>r[1]);
   const label=(s,x,y,must,g)=>{const t=[[x+g,y-11,x+g+4+s.w,y+11],[x-g-4-s.w,y-11,x-g,y+11]],f=t.findIndex(r=>r[2]<b.w-2&&r[0]>2&&!hit(r,done)),n=f<0&&must?0:f;s.el.classList.toggle('q',n<0);s.el.classList.toggle('l',n===1);if(n>=0)done.push(t[n]);return n};
@@ -120,19 +126,19 @@ function draw(){raf=0;const b=bx(),mn=Math.min(b.w/W,cur?.05:1);v.k=Math.min(MX,
   for(const p of cur.o||[]){const x=sx(p.x),y=sy(p.y),me=p===sel,out=x<-60||y<-20||x>b.w+60||y>b.h+20;let ok=!out&&(me||lay[p.k==='P'?'P':'MW'.includes(p.k)?'M':'T']);
    if(ok){if(p.k==='P'){const r=[x-p.w/2-3,y-11,x+p.w/2+3,y+11];ok=me||!hit(r,done)&&!hit(r,dot);if(ok){done.push(r);p.el.classList.remove('q')}}else{const r=[x-7,y-7,x+7,y+7];ok=me||!hit(r,done)&&!hit(r,dot);if(ok){const n=label(p,x,y,me,8);if(n<0&&!me)ok=false;else dot.push(r)}}}
    p.el.classList.toggle('off',!ok);if(ok)p.el.style.transform=`translate(${x}px,${y}px)`}}}
-const req=()=>{raf||(raf=requestAnimationFrame(draw))},halt=()=>cancelAnimationFrame(an);
+const req=()=>{raf||(raf=requestAnimationFrame(draw))},cut=()=>{cancelAnimationFrame(an);hold=null},halt=()=>{cut();MAP.atlas?.stop()};window.MAP={v,draw:()=>draw(),req,cut,zoom:(...a)=>zoom(...a)};
 function zoom(f,cx,cy){const k=Math.min(MX,Math.max(.05,v.k*f));v.x+=cx/v.k-cx/k;v.y+=cy/v.k-cy/k;v.k=k;req()}
-function fly(x,y,k,o,then){halt();const mx=o.x+o.w/2,my=o.y+o.h/2,a={...v},ax=a.x+mx/a.k,ay=a.y+my/a.k,t0=performance.now(),d=calm?1:850;const f=t=>{let u=Math.min(1,Math.max(0,(t-t0)/d));u=u*u*(3-2*u);v.k=a.k*(k/a.k)**u;const q=a.k===k?u:(1/a.k-1/v.k)/(1/a.k-1/k);v.x=ax+(x-ax)*q-mx/v.k;v.y=ay+(y-ay)*q-my/v.k;draw();if(u<1)an=requestAnimationFrame(f);else then?.()};an=requestAnimationFrame(f)}
+function fly(x,y,k,o,then){const keep=hold;halt();hold=keep;const mx=o.x+o.w/2,my=o.y+o.h/2,a={...v},ax=a.x+mx/a.k,ay=a.y+my/a.k,t0=performance.now(),d=calm?1:850;const f=t=>{let u=Math.min(1,Math.max(0,(t-t0)/d));u=u*u*(3-2*u);v.k=a.k*(k/a.k)**u;const q=a.k===k?u:(1/a.k-1/v.k)/(1/a.k-1/k);v.x=ax+(x-ax)*q-mx/v.k;v.y=ay+(y-ay)*q-my/v.k;draw();if(u<1)an=requestAnimationFrame(f);else then?.()};an=requestAnimationFrame(f)}
 function fitBox(s,then){const xs=s.map(a=>a.x),ys=s.map(a=>a.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),o=room();fly((x0+x1)/2,(y0+y1)/2,Math.min(MX,.86*Math.min(o.w/Math.max(8,x1-x0),o.h/Math.max(8,y1-y0))),o,then)}
-function home(now){const o=room(),big=innerWidth>=900,xs=B.map(b=>b.x),ys=B.map(b=>b.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=Math.max(bx().w/W*.98,Math.min((o.w-(big?110:62))/Math.max(900,x1-x0),(o.h-(big?120:86))/Math.max(500,y1-y0)));
- if(now){v.k=k;v.x=(x0+x1)/2-(o.x+o.w/2)/k;v.y=(y0+y1)/2-(o.y+o.h/2)/k;ok=0;draw()}else fly((x0+x1)/2,(y0+y1)/2,k,o,()=>{ok=0;draw()})}
+function home(now){if(!now){halt();hold=false}if(inA)enterA(false);const o=room(),big=innerWidth>=900,xs=B.map(b=>b.x),ys=B.map(b=>b.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=Math.max(bx().w/W*.98,Math.min((o.w-(big?110:62))/Math.max(900,x1-x0),(o.h-(big?120:86))/Math.max(500,y1-y0)));
+ if(now){v.k=k;v.x=(x0+x1)/2-(o.x+o.w/2)/k;v.y=(y0+y1)/2-(o.y+o.h/2)/k;ok=0;draw()}else fly((x0+x1)/2,(y0+y1)/2,k,o,()=>{hold=null;ok=0;draw()})}
 /* books */
 const mk=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const btn=(t,f,c)=>{const e=mk('button',t,c);e.onclick=f;return e};
 function sheet(){const b=cur,c=$('card'),L=b.s.filter(s=>s.n),s=b.s[stop_],i=L.indexOf(s);c.textContent='';c.hidden=false;c.scrollTop=0;const h=mk('div',null,s?'':'h'),j=mk('div'),r=mk('div');if(!s){j.innerHTML=jacket(b);h.append(j)}h.append(r);const P=s&&b.p&&b.p[s.i];
  if(s)r.append(mk('h2',s.n),mk('p',`Stop ${i+1} of ${L.length}`+(P?', '+KN[P.k].toLowerCase():''),'k'),mk('p',s.t));else r.append(mk('h2',b.t),mk('p',`${b.a}, ${b.yr}`,'k'),mk('p',b.n));
- const g=mk('div',null,'go');if(b.atlas)g.append(btn('Open the full atlas',atlas,'m'));else{if(s&&i>0)g.append(btn('Back',()=>visit(L[i-1])));if(i<L.length-1)g.append(btn(s?'Next stop':b.k==='places'?'Tour the places':'Follow the route',()=>visit(L[i+1]),'m'));if(s)g.append(btn(b.k==='places'?'All places':'Whole route',()=>visit(null)))}
- if(!s&&b.toc)g.append(btn('Read the book here',()=>read(0)));else if(b.u&&!s||b.u&&i===L.length-1){const a=mk('a',b.ul||'Find the full text');a.href=b.u;a.target='_blank';a.rel='noopener';g.append(a)}c.append(h,g);if(s&&b.p&&s.i!=null)c.append(detail(b.p[s.i]));if(!s&&b.p&&!b.atlas)c.append(about(b))}
+ const g=mk('div',null,'go');{if(s&&i>0)g.append(btn('Back',()=>visit(L[i-1])));if(i<L.length-1)g.append(btn(s?'Next stop':b.k==='places'?'Tour the places':'Follow the route',()=>visit(L[i+1]),'m'));if(s)g.append(btn(b.k==='places'?'All places':'Whole route',()=>visit(null)))}
+ if(!s&&b.toc)g.append(btn('Read the book here',()=>read(0)));else if(b.u&&!s||b.u&&i===L.length-1){const a=mk('a',b.ul||'Find the full text');a.href=b.u;a.target='_blank';a.rel='noopener';g.append(a)}c.append(h,g);if(s&&b.p&&s.i!=null)c.append(detail(b.p[s.i]));if(!s&&b.p)c.append(about(b))}
 const KN={T:'Town or port',P:'People',W:'Water',M:'Land or mountain',E:'Where it happened'};
 function about(b){const f=document.createDocumentFragment(),n=k=>b.p.filter(p=>k.includes(p.k)).length,top=(ks,m)=>b.p.filter(p=>ks.includes(p.k)).sort((a,c)=>c.c-a.c).slice(0,m);f.append(mk('h3',`${n('TE')} places, ${n('P')} peoples, ${n('MW')} lands and waters on this map`));for(const [t,ks,m] of [['Named most often','TEMW',8],['Peoples in the book','P',8]]){const l=top(ks,m);if(!l.length)continue;f.append(mk('h4',t));const d=mk('div',null,'cp');d.append(...l.map(p=>btn(p.n,()=>pick(p,true))));f.append(d)}
  const ev=b.p.filter(p=>p.k==='E');if(ev.length){f.append(mk('h4','What happened where'));for(const p of ev){const e=btn(null,()=>pick(p,true),'ps');e.append(mk('b',p.n),mk('span',p.g+'.'));f.append(e)}}
@@ -161,33 +167,34 @@ function index(){const q=nm($('bq').value.trim()),l=$('bl');l.textContent='';let
 $('ib').onclick=()=>{$('bq').value='';$('bi').hidden=false;$('bi').scrollTop=0;index()};$('bc').onclick=()=>$('bi').hidden=true;$('bq').oninput=index;
 $('ch').querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{const o=lay[e.dataset.k]^=1;e.setAttribute('aria-pressed',!!o);req()});
 function visit(s){unsel();stop_=s?cur.s.indexOf(s):-1;cur.s.forEach(a=>a.el?.classList.toggle('on',!!s&&(a===s||a.i!=null&&a.i===s.i)));sheet();if(!s)return fitBox(cur.s);const n=cur.s.filter(a=>a.n),d=Math.min(...n.filter(a=>a!==s).map(a=>Math.hypot(a.x-s.x,a.y-s.y)).filter(q=>q>3)),o=room();fly(s.x,s.y,Math.min(MX,Math.max(.5,Math.min(o.w,o.h)*.42/d)),o)}
-function atlas(){if($('fr'))return;const f=mk('iframe');f.id='fr';f.title='The Golden Trade of the Moors atlas';f.src='golden.html#library';document.body.append(f)}
-function open(b){close_();cur=b;stop_=-1;document.body.dataset.v='book';for(const i of['hd','sh'])$(i).hidden=true;$('bb').hidden=false;B.forEach(q=>q.el.hidden=true);$('ld').innerHTML='';map.classList.add('hot','bk1');map.querySelectorAll('[data-b]').forEach(p=>p.classList.toggle('on',p.dataset.b===b.id));
+function open(b){close_();halt();cur=b;if(inA)enterA(false);stop_=-1;document.body.dataset.v='book';for(const i of['hd','sh'])$(i).hidden=true;$('bb').hidden=false;B.forEach(q=>q.el.hidden=true);$('ld').innerHTML='';map.classList.add('hot','bk1');map.querySelectorAll('[data-b]').forEach(p=>p.classList.toggle('on',p.dataset.b===b.id));
  cx2.font="700 16px 'Alegreya Sans',sans-serif";let n=0;const done=new Set;for(const s of b.s)if(s.n){n++;if(s.i!=null){if(done.has(s.i))continue;done.add(s.i)}s.w=cx2.measureText(s.n).width;const e=mk('button',null,'sp');e.append(mk('i',n),mk('b',s.n));e.setAttribute('aria-label',s.n);s.el=e;$('pins').append(e)}
- sheet();rich(b);fitBox(b.s,b.atlas?()=>{if(cur===b)atlas()}:null)}
-function close_(){if(cur){cur.s.forEach(s=>{s.el?.remove();s.el=null});for(const p of cur.o||[]){p.el?.remove();p.el=null}cur.o=null;sel=null;cur=null;$('ch').hidden=true;$('bi').hidden=true;unread();map.classList.remove('bk1')}$('fr')?.remove()}
+ sheet();rich(b);fitBox(b.s)}
+function close_(){if(cur){cur.s.forEach(s=>{s.el?.remove();s.el=null});for(const p of cur.o||[]){p.el?.remove();p.el=null}cur.o=null;sel=null;cur=null;$('ch').hidden=true;$('bi').hidden=true;unread();map.classList.remove('bk1')}}
 function shut(){close_();$('card').hidden=true;$('bb').hidden=true;for(const i of['hd','sh'])$(i).hidden=false;B.forEach(q=>q.el.hidden=false);hot(null);home()}
 const go=id=>{if(location.hash.slice(1)===id)route();else location.hash=id};
-function route(){const b=B.find(b=>b.id===location.hash.slice(1));if(b){if(b!==cur)open(b)}else if(cur)shut()}
-addEventListener('hashchange',route);const back=()=>{location.hash='shelf'};$('bb').onclick=back;
+function route(){const b=B.find(b=>b.id===location.hash.slice(1));if(b?.atlas)toAtlas();else if(b){if(b!==cur)open(b)}else if(cur)shut();else if(inA)home()}
+addEventListener('hashchange',route);const back=()=>{location.hash='shelf'};$('bb').onclick=back;$('lbk').onclick=()=>{location.hash='shelf';if(inA)home()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&cur){if(!$('rd').hidden)unread();else if(!$('bi').hidden)$('bi').hidden=true;else back()}});
-/* the atlas asks its library to go back, or to open a book link */
-addEventListener('message',e=>{const f=$('fr');if(!f||e.source!==f.contentWindow)return;if(e.data==='library')back();else if(typeof e.data==='string'&&/^https:\/\/(archive\.org|books\.google\.com)\//.test(e.data)){const a=mk('a');a.href=e.data;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}});
 /* touch and mouse */
-const pt=new Map;let mv=0,down=null,lt=[0,0,0];
-st.addEventListener('pointerdown',e=>{halt();if(!pt.size){mv=0;down=e.target}else mv=99;pt.set(e.pointerId,[e.clientX,e.clientY]);st.setPointerCapture(e.pointerId)});
-st.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY],dx=n[0]-o[0],dy=n[1]-o[1];if(pt.size===1){mv+=Math.abs(dx)+Math.abs(dy);if(mv>6){v.x-=dx/v.k;v.y-=dy/v.k;req()}}else{const q=[...pt].find(a=>a[0]!==e.pointerId)[1],d=(a,c)=>Math.hypot(a[0]-c[0],a[1]-c[1])||1;v.x-=dx/2/v.k;v.y-=dy/2/v.k;zoom(d(n,q)/d(o,q),(n[0]+q[0])/2,(n[1]+q[1])/2)}pt.set(e.pointerId,n)});
+const pt=new Map;let mv=0,down=null,lt=[0,0,0],vel=[0,0],tl=0,tm=0;
+st.addEventListener('pointerdown',e=>{halt();MAP.atlas?.press();if(!pt.size){mv=0;down=e.target}else mv=99;vel=[0,0];tl=e.timeStamp;pt.set(e.pointerId,[e.clientX,e.clientY]);st.setPointerCapture(e.pointerId)});
+st.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY],dx=n[0]-o[0],dy=n[1]-o[1];
+ if(pt.size===1){mv+=Math.abs(dx)+Math.abs(dy);const d=Math.max(1,e.timeStamp-tl);tl=e.timeStamp;vel=[.6*vel[0]+.4*dx/d,.6*vel[1]+.4*dy/d];if(mv>6){v.x-=dx/v.k;v.y-=dy/v.k;req()}}
+ else{const q=[...pt].find(a=>a[0]!==e.pointerId)[1],d=(a,c)=>Math.hypot(a[0]-c[0],a[1]-c[1])||1;v.x-=dx/2/v.k;v.y-=dy/2/v.k;zoom(d(n,q)/d(o,q),(n[0]+q[0])/2,(n[1]+q[1])/2)}pt.set(e.pointerId,n)});
 function tap(t){const c=t?.closest?.('.cv'),s=t?.closest?.('.sp');if(c)go(c.dataset.b);else if(s){const p=(cur.o||[]).find(p=>p.el===s);p?pick(p):visit(cur.s.find(a=>a.el===s))}return c||s}
-const up=e=>{if(!pt.delete(e.pointerId)||pt.size||e.type==='pointercancel'||mv>8)return;if(tap(down))return;const t=e.timeStamp;if(t-lt[0]<320&&Math.hypot(e.clientX-lt[1],e.clientY-lt[2])<30){zoom(2,e.clientX,e.clientY);lt=[0,0,0]}else lt=[t,e.clientX,e.clientY]};
+const up=e=>{if(!pt.delete(e.pointerId)||pt.size||e.type==='pointercancel')return;
+ if(mv>8){if(calm||e.timeStamp-tl>60||Math.hypot(...vel)<.15)return;let l=performance.now();const f=t=>{const d=Math.min(40,Math.max(0,t-l));l=t;v.x-=vel[0]*d/v.k;v.y-=vel[1]*d/v.k;const q=Math.exp(-d/220);vel=[vel[0]*q,vel[1]*q];draw();if(Math.hypot(...vel)>.02)an=requestAnimationFrame(f)};an=requestAnimationFrame(f);return}
+ if(!inA&&tap(down))return;const t=e.timeStamp,x=e.clientX,y=e.clientY;clearTimeout(tm);if(t-lt[0]<320&&Math.hypot(x-lt[1],y-lt[2])<30){lt=[0,0,0];MAP.atlas?MAP.atlas.glide(2,x,y):zoom(2,x,y);return}lt=[t,x,y];if(inA){const d=down;tm=setTimeout(()=>inA&&MAP.atlas.tap({clientX:x,clientY:y},d),230)}};
 st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);st.addEventListener('click',e=>{if(e.detail===0)tap(e.target)});
 st.addEventListener('wheel',e=>{e.preventDefault();halt();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)),e.clientX,e.clientY)},{passive:false});
-let sz='';const ro=new ResizeObserver(()=>{const b=bx(),n=b.w+'x'+b.h;if(n!==sz){sz=n;cur?req():home(true)}});ro.observe(st);home(true);route();
+let sz='';const ro=new ResizeObserver(()=>{const b=bx(),n=b.w+'x'+b.h;if(n!==sz){sz=n;cur||inA?req():home(true)}});MAP.start=()=>{ro.observe(st);home(true);route()};
 /* books made from cover photos: loaded from the site, added while you wait */
-const PY=l=>{const m=p=>1.25*Math.log(Math.tan(Math.PI/4+.4*p*Math.PI/180));return(m(84)-m(Math.max(-84,Math.min(84,l))))*573},HX=/^#[0-9a-f]{6}$/i;
+const PY=l=>(84-Math.max(-84,Math.min(84,l)))*411/38.1,HX=/^#[0-9a-f]{6}$/i;
 function take(b){try{if(!b||B.some(q=>q.id===b.id)||!/^[a-z0-9-]{3,80}$/.test(b.id)||![b.c,b.f,b.r].every(h=>HX.test(h))||!Array.isArray(b.tl)||!b.s.every(s=>isFinite(s.la)&&isFinite(s.lo)))return false;
- b.x=(b.lo+180)*10;b.y=PY(b.la);b.s.forEach(s=>{s.x=(s.lo+180)*10;s.y=PY(s.la)});if(b.u&&!/^https:\/\//.test(b.u))delete b.u;add(b);B.push(b);b.el.hidden=!!cur;ok=0;return true}catch{return false}}
+ b.x=(b.lo+180)*10;b.y=PY(b.la);b.s.forEach(s=>{s.x=(s.lo+180)*10;s.y=PY(s.la)});if(b.u&&!/^https:\/\//.test(b.u))delete b.u;add(b);B.push(b);b.el.hidden=inA||!!cur;ok=0;return true}catch{return false}}
 const api=(p,o)=>fetch('/api/'+p,o);
-if(/^(www\.)?bookclub\.earth$|\.vercel\.app$|^(localhost|127\.0\.0\.1)$/.test(location.hostname))api('books').then(r=>r.json()).then(d=>{let n=0;for(const b of d.books||[])n+=take(b);if(n&&!cur)home(true);ready=!!d.open;route();const j=job();if(j)follow(j)}).catch(()=>{});
+if(/^(www\.)?bookclub\.earth$|\.vercel\.app$|^(localhost|127\.0\.0\.1)$/.test(location.hostname))api('books').then(r=>r.json()).then(d=>{let n=0;for(const b of d.books||[])n+=take(b);if(n&&!cur&&!inA)home(true);ready=!!d.open;route();const j=job();if(j)follow(j)}).catch(()=>{});
 const job=j=>{try{if(j===undefined)return JSON.parse(localStorage.getItem('job'));j?localStorage.setItem('job',JSON.stringify(j)):localStorage.removeItem('job')}catch{return null}};
 let shot=null,busy=false;const say=t=>{$('pg').hidden=!t;$('pg').textContent=t||''};
 let ready=false;const reset=()=>{for(const i of['pl','sb','dk'])$(i).hidden=!ready;$('gh').hidden=ready;$('dm').textContent=ready?'Photograph the front cover. We work out which book it is, research where it goes, and draw its map.':'Which book should be on the map next? Photo submissions are opening soon. Until then, send us the title on GitHub (free account needed).';shot=null;$('fm').reset();$('pv').hidden=true;$('pt').textContent='Take or choose a photo';$('sb').disabled=true;$('dk').textContent='Your photo is only used to identify the book. We delete it afterwards and draw a new cover.'};
@@ -197,14 +204,15 @@ $('ph').onchange=async()=>{const f=$('ph').files[0];if(!f)return;try{const i=awa
 $('fm').onsubmit=async e=>{e.preventDefault();if(!shot||busy)return;busy=true;$('sb').disabled=true;$('dk').textContent='Sending the photo...';try{const r=await api('submit',{method:'POST',headers:{'Content-Type':'image/jpeg'},body:shot}),d=await r.json();if(!r.ok)throw new Error(d.error);const j={...d,at:Date.now()};job(j);$('dg').close();follow(j)}catch(x){$('dk').textContent=x.message&&!/fetch|JSON/i.test(x.message)?x.message:'The photo did not send. Check your connection and try again.';$('sb').disabled=false}finally{busy=false}};
 async function follow(j){if(Date.now()-j.at>18e5){job(null);return}let d={state:'unknown'};try{d=await(await api('status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run:j.run,token:j.token})})).json()}catch{}
  if(d.state==='working'||d.state==='unknown'){if(d.stage)say(d.stage+'... This takes a few minutes.');setTimeout(()=>follow(j),4000);return}
- job(null);if(d.state==='done'&&d.book){take(d.book);const id=d.book.id;say('Your map is ready: '+d.book.t+'. Tap to open it.');$('pg').onclick=()=>{say('');go(id)};if(!cur)home(true);return}
+ job(null);if(d.state==='done'&&d.book){take(d.book);const id=d.book.id;say('Your map is ready: '+d.book.t+'. Tap to open it.');$('pg').onclick=()=>{say('');go(id)};if(!cur&&!inA)home(true);return}
  say({duplicate:(d.title||'That book')+' is already in the library.',held:'Thanks. '+(d.title||'Your book')+' needs a quick check by a person before it appears.',rejected:d.why}[d.state]||'That one did not work out. Please try again later.');$('pg').onclick=()=>say('')}
-}</script></body></html>'''
+}</script>@@AJS@@<script>MAP.start()</script></body></html>'''
 land=open('cache/land.txt').read()
 T=T.replace('<path d="@@LAND@@"','<path id="lnd" d="@@LAND@@"',1).replace('<path d="@@LAND2@@" fill="none" stroke="#1b1430" stroke-width="1"/>','')
-T=T.replace('stroke="#8cc3ea" stroke-width="5" stroke-opacity=".45"','stroke="#1b1430" stroke-width="1"')
+T=T.replace('fill="#ecc56c" stroke="#8cc3ea" stroke-width="5" stroke-opacity=".45"','fill="url(#wg)" stroke="#1b1430" stroke-width="1"',1)
+import atlas_page as A
+# land colours by latitude: the atlas's own between 46 and 3 north, then on to both poles
+stops=[(84,'#efe6cc'),(66,'#e6d79c'),(46,'#d9c26a'),(34.4,'#e3c26a'),(28.8,'#f1cb75'),(19.3,'#efc56b'),(12.5,'#d9bd62'),(3,'#a5ae5c'),(-8,'#a9b160'),(-22,'#e0bf66'),(-45,'#dcc684'),(-65,'#efe6cc')]
+T=T.replace('@@STOPS@@',''.join(f'<stop offset="{(84-l)/168:.4f}" stop-color="{c}"/>' for l,c in stops)).replace('@@ACSS@@',A.CSS).replace('@@AHTML@@',A.HTML).replace('@@ABODY@@',A.BODY).replace('@@AJS@@',A.JS)
+assert '@@ACSS' not in T
 open('cache/library.html','w').write(T.replace('@@LAND@@',land).replace('@@RIV@@',open('cache/riv.txt').read()).replace('@@BOOKS@@',json.dumps(B,ensure_ascii=False)))
-g=open('cache/atlas.html').read()
-add='''<script>if(location.hash==='#library'){const b=document.createElement('button');b.textContent='‹ Library';b.style.cssText='border-left:0;border-right:1px solid #c0566c;padding:0 12px 0 16px;flex:none';b.onclick=()=>parent.postMessage('library','*');document.getElementById('bar').prepend(b);document.getElementById('q').placeholder='Search';addEventListener('click',e=>{const a=e.target.closest('a[href^="https:"]');if(a){e.preventDefault();parent.postMessage(a.href,'*')}},true)}</script></body>'''
-assert '</body>' in g
-open('cache/golden.html','w').write(g.replace('</body>',add))

@@ -9,8 +9,7 @@ T = json.load(open('cache/texts.json')); AR = open('cache/rihla.txt').read() if 
 AR = re.sub(r'[\u064b-\u0652\u0670~#|]', '', re.sub(r'\bms\d+|PageV\d+P\d+|\bPage\S+', '', AR))
 G = {**places_a.G, **places_b.G}
 X = lambda lo: round((lo + 180) * 10, 1)
-m = lambda p: 1.25 * math.log(math.tan(math.pi / 4 + .4 * math.radians(p)))
-Y = lambda la: round((m(84) - m(la)) * 573, 1)
+Y = lambda la: round((84 - la) * 411 / 38.1, 1)
 SE = {'eighty-days': 'jules-verne/around-the-world-in-eighty-days/george-makepeace-towle', 'beagle': 'charles-darwin/the-voyage-of-the-beagle', 'south': 'ernest-shackleton/south', 'odyssey': 'homer/the-odyssey/william-cullen-bryant'}
 MON = {n: i + 1 for i, n in enumerate('January February March April May June July August September October November December'.split())}
 NOQ = {'Blackfeet fight', 'Indian Ocean', 'Patience Camp'}

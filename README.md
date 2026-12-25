@@ -3,7 +3,7 @@
 A library of travel and history books on a world map. Tap a cover to open its map and follow the route.
 
 - `public/index.html`: the library. It currently shows one book, the atlas below. Eight more are mapped from their complete texts and ready in `src/`; add an id to `SHOW` in `src/books.py` to publish one
-- `public/golden.html`: a full atlas for *The Golden Trade of the Moors*, with places, trade routes, conflicts and caravan directions
+- The atlas for *The Golden Trade of the Moors* lies on the same map: zoom into West Africa and its places, trade routes, conflicts and caravan directions appear. `public/golden.html` only redirects there
 
 Both are static pages with no framework. A few small functions and one background task handle new books.
 
