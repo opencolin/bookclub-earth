@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { AbortTaskRunError, logger, metadata, task } from '@trigger.dev/sdk';
-import { checkStops, readCover, research } from '../lib/agent.js';
-import { bookId, isStatic, toBook } from '../lib/book.js';
+import { Declined, checkStops, readCover, research } from '../lib/agent.js';
+import { bookId, isShown, isStatic, toBook } from '../lib/book.js';
 import { deletePhoto, getPhoto, readJson, remove, writeJson } from '../lib/store.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-5-6';
@@ -18,22 +18,38 @@ export const addBook = task({
     const image = await getPhoto(photo);
     if (!image) throw new AbortTaskRunError('The photo is gone');
 
-    const seen = await readCover(client, MODEL, image as never);
+    const deadline = AbortSignal.timeout(10 * 60_000); // research must stop early enough for the place checks to fit in maxDuration
+    // Cleaning up must never fail a finished book. A photo that survives this expires within a day.
+    const done = async <T,>(r: T) => { await deletePhoto(photo).catch((e) => logger.warn('Photo not deleted', { photo, error: String(e) })); return r; };
+    // A refusal is an answer, not a fault: say so once instead of failing and running the task again.
+    const declined = <T,>(p: Promise<T>) => p.catch((e) => { if (e instanceof Declined) return null; throw e; });
+    const seen = await declined(readCover(client, MODEL, image as never));
+    if (!seen) return done({ state: 'rejected', why: 'That one is not a fit for the library.' } as const);
     logger.info('Cover read', seen);
-    const done = async <T,>(r: T) => { await deletePhoto(photo); return r; };
     if (!seen.is_book_cover || !seen.title || seen.confidence === 'low') return done({ state: 'rejected', why: 'We could not read that cover. Try a sharper photo with the title in view.' } as const);
     if (!seen.suitable) return done({ state: 'rejected', why: 'That one is not a fit for the library.' } as const);
-    if (isStatic(seen.title)) return done({ state: 'duplicate', title: seen.title } as const);
-    const first = await readJson(`books/${bookId(seen.title, seen.author)}.json`);
+    // A static book that is not on the page yet is waiting for a person, not already in the library.
+    if (isStatic(seen.title)) return done(isShown(seen.title) ? { state: 'duplicate', title: seen.title } as const : { state: 'held', title: seen.title } as const);
+    // Research may title the book differently from the cover, so the cover's id is remembered as an alias.
+    const coverId = bookId(seen.title, seen.author);
+    const known = (await readJson(`alias/${coverId}.json`))?.id ?? coverId;
+    const first = await readJson(`books/${known}.json`);
     if (first) return done({ state: 'done', book: first } as const);
+    const waiting = await readJson(`review/${known}.json`);
+    if (waiting) return done({ state: 'held', title: waiting.t } as const);
 
     stage(`Researching ${seen.title}`);
-    const draft = await research(client, MODEL, seen.title, seen.author, () => { metadata.increment('turns', 1); });
+    const draft = await declined(research(client, MODEL, seen.title, seen.author, () => { metadata.increment('turns', 1); }, deadline)
+      // A second attempt cannot fix these, and it would pay for the whole book again.
+      .catch((e) => { throw deadline.aborted ? new AbortTaskRunError('Research ran out of time') : /No valid map/.test(String(e?.message)) ? new AbortTaskRunError(e.message) : e; }));
+    if (!draft) return done({ state: 'rejected', why: 'That one is not a fit for the library.' } as const);
     if (!draft.mappable) return done({ state: 'rejected', why: `We could not find enough real places in ${draft.title} to make a map.` } as const);
 
     stage('Checking the places');
     const { stops, checked, far } = await checkStops(draft.stops);
+    logger.info('Places checked', { stops: draft.stops.length, checked, far });
     const book = toBook({ ...draft, stops });
+    if (book.id !== coverId) await writeJson(`alias/${coverId}.json`, { id: book.id });
     const again = await readJson(`books/${book.id}.json`);
     if (again) return done({ state: 'done', book: again } as const);
 
