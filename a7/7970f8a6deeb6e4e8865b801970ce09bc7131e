@@ -1,0 +1,27 @@
+api/books.js
+  s_03fe5aa264067a::t_efc5fef179855a 8
+api/status.js
+  s_03fe5aa264067a::t_ab8df11991f75a 4-5,13
+api/submit.js
+  s_03fe5aa264067a::t_d3f7abd09e91bb 3,22,27,34-35
+lib/book.js
+  s_03fe5aa264067a::t_1f5868b02345fa 36-38
+test/books.test.js
+  s_03fe5aa264067a::t_5683d38b02b116 59-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a77970f8a6deeb6e4e8865b801970ce09bc7131e",
+  "prompts": {},
+  "sessions": {
+    "s_03fe5aa264067a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0896d6b2-86da-45d1-a034-d2954602795e",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
