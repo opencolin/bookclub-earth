@@ -2,7 +2,7 @@
 
 A library of travel and history books on a world map. Tap a cover to open its map and follow the route.
 
-- `public/index.html`: the library, with ten books and nine route maps
+- `public/index.html`: the library, with nine books: eight mapped from their complete texts, plus the atlas below
 - `public/golden.html`: a full atlas for *The Golden Trade of the Moors*, with places, trade routes, conflicts and caravan directions
 
 Both are static pages with no framework. A few small functions and one background task handle new books.
@@ -38,9 +38,26 @@ Add an entry to `src/books.py`, then run:
 
 Open it locally with `python3 -m http.server -d public`.
 
+## How the maps are made
+
+Each book's names were pulled from its complete text, then matched to places in `src/places_*.py`. `src/atlas_books.py` checks every entry against the text, counts its mentions, lists its chapters and picks a quotation. A place the text never names is dropped. Coordinates and short notes are editorial.
+
+| Book | Text checked |
+| --- | --- |
+| Around the World in Eighty Days | Towle translation, Standard Ebooks |
+| The Voyage of the Beagle | Standard Ebooks |
+| South | Standard Ebooks |
+| The Odyssey | Bryant translation, Standard Ebooks |
+| Journals of Lewis and Clark | Project Gutenberg 8419 |
+| Travels in the Interior of Africa | Project Gutenberg 5266 and 5305 |
+| Travels of Marco Polo | Yule and Cordier, Project Gutenberg 10636 and 12410, notes excluded |
+| Travels of Ibn Battuta | Arabic text, OpenITI (place names counted only) |
+
+The Golden Trade of the Moors is under copyright, so its atlas uses general knowledge and a published chapter guide, with links to the Internet Archive's lending copy. A book without a complete, freely readable text stays hidden (`hide=1` in `src/books.py`).
+
 ## Accuracy
 
-Notes and stops come from general historical knowledge, not from the books' own text or indexes. Routes are simplified, several sites are disputed and marked as uncertain, and most Odyssey locations are later tradition. Corrections are welcome.
+Some sites are disputed and marked as approximate, and most Odyssey locations are later tradition. Quotations keep the original spelling and the attitudes of their time. Corrections are welcome.
 
 ## Credits
 

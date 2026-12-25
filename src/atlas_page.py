@@ -99,7 +99,7 @@ function card(t,k,...p){const c=$('card');c.textContent='';c.hidden=false;c.scro
 function row(items){const d=mk('div',null,'row');d.append(...items.filter(Boolean));return d}
 const btn=(t,f)=>{const b=mk('button',t);b.onclick=f;return b},lnk=(t,h,c)=>{const a=mk('a',t,c);a.href=h;a.target='_blank';a.rel='noopener';return a};
 function book(o){const f=document.createDocumentFragment(),q=o.q[0];f.append(mk('h3','In the book'));
- f.append(row([...o.b.map(([c,p],i)=>lnk(`Open p. ${p}: ${CH[c-1][1]}`,`${IA}/page/${p}/mode/1up?q=${encodeURIComponent(q)}`,i?'':'m')),...o.q.map(t=>lnk(`Find “${t}”`,`${IA}?q=${encodeURIComponent(t)}`)),lnk('Google Books',`https://books.google.com/books?vid=ISBN1558760911&q=${encodeURIComponent(q)}`)]));
+ f.append(row([...o.b.map(([c,p],i)=>lnk(`Open p. ${p}: ${CH[c-1][1]}`,`${IA}/page/${p}/mode/1up?view=theater&q=${encodeURIComponent(q)}`,i?'':'m')),...o.q.map(t=>lnk(`Find “${t}”`,`${IA}/mode/1up?view=theater&q=${encodeURIComponent(t)}`)),lnk('Google Books',`https://books.google.com/books?vid=ISBN1558760911&q=${encodeURIComponent(q)}`)]));
  f.append(mk('p','Log in to the Internet Archive and borrow the book first (free). Until then it opens at the cover.','k'));return f}
 const roadsAt=n=>[...new Set(G.e.filter(e=>e[0]===n||e[1]===n).map(e=>e[3]))].map(n=>R.find(r=>r.n===n)).filter(Boolean);
 function pick(a,go){if(a.k==='X')return fight(C.indexOf(a),go);if(from){const f=from;from=null;return travel(f,a)}

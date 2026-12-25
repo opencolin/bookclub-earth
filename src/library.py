@@ -3,9 +3,14 @@ from books import B
 X=lambda lo:(lo+180)*10
 def Y(la):
     m=lambda p:1.25*math.log(math.tan(math.pi/4+.4*math.radians(p))); return (m(84)-m(la))*573
+import os
+for b in B:
+    f=f"../public/atlas/{b['id']}.json"
+    if os.path.exists(f):
+        d=json.load(open(f)); b['ax']=1; b['s']=[dict(n='',x=e[0],y=e[1]) if isinstance(e,list) else dict(n=d['p'][e]['n'],x=d['p'][e]['x'],y=d['p'][e]['y'],t=d['p'][e].get('t') or d['p'][e]['g']+'.',i=e) for e in d['r']]
 for b in B:
     b['yr']=b['y']
-    for s in b['s']: s['x'],s['y']=round(X(s.pop('lo')),1),round(Y(s.pop('la')),1)
+    for s in b['s'] if 'ax' not in b else []: s['x'],s['y']=round(X(s.pop('lo')),1),round(Y(s.pop('la')),1)
     b['x'],b['y']=round(X(b['at'][1]),1),round(Y(b['at'][0]),1); del b['at']
 T=r'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>The map library</title>
@@ -30,6 +35,9 @@ h1,h2{font-family:Almendra,serif;color:var(--gold);line-height:1.08;margin:0}
 .sp{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:none;padding:0}
 .sp i{position:absolute;inset:11px;border-radius:50%;background:var(--pale);border:2px solid #1b1430;color:#1b1430;font:700 13px/18px 'Alegreya Sans',sans-serif;text-align:center}
 .sp b{position:absolute;left:36px;top:10px;white-space:nowrap;font-weight:700;font-size:16px;color:#1b1430;text-shadow:0 0 2px #fff3cf,0 0 3px #fff3cf,0 0 4px #fff3cf,0 0 5px #fff3cf,0 0 6px #fff3cf}.sp.l b{left:auto;right:36px}.sp.q b{display:none}
+.sp.s i{inset:17px;color:transparent;border-width:1.5px;font-size:0}.sp.off{display:none}
+.pl i{inset:16px;border:2px solid #1b1430;background:#fff3cf}.pl.kM i{background:#a86a2c;border-radius:0;transform:rotate(45deg) scale(.85)}.pl.kW i{background:#4d9be0}.pl.kE i{background:#d2301c}.pl b{left:31px;font-weight:500}
+.pl.kP i{display:none}.pl.kP b{left:50%;transform:translateX(-50%);color:#8f1734;font-style:italic;font-weight:700}.pl.kW b{color:#123a8c}.pl.kP.on b{background:#8f1734;color:#fff;text-shadow:none;padding:0 8px;border-radius:3px}
 .sp.on{z-index:2}.sp.on i{background:var(--red);color:#fff;border-color:#fff;inset:8px;line-height:24px}
 </style></head><body>
 <div id="st"><svg id="map" aria-hidden="true"><path d="@@LAND@@" fill="#ecc56c" stroke="#8cc3ea" stroke-width="5" stroke-opacity=".45" fill-rule="evenodd"/><path d="@@LAND2@@" fill="none" stroke="#1b1430" stroke-width="1"/><path d="@@RIV@@" fill="none" stroke="#2f66bd" stroke-width="1" opacity=".6"/><g id="rts"></g></svg><svg id="ld" aria-hidden="true"></svg><div id="pins"></div></div>
@@ -52,11 +60,17 @@ h1,h2{font-family:Almendra,serif;color:var(--gold);line-height:1.08;margin:0}
 #card{position:fixed;z-index:4;left:12px;bottom:calc(12px + var(--sb));width:min(430px,calc(100% - 24px));max-height:46%;overflow-y:auto;overscroll-behavior:contain;background:var(--red);border:2px solid var(--gold);box-shadow:0 5px 0 #0a1c45;padding:14px 16px}
 #card .h{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;align-items:start}#card h2{font-size:25px}#card p{margin:6px 0 0}#card .k{font-size:15px;color:#ffd9c0;margin:3px 0 0}
 .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.go button,.go a{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border:1px solid var(--gold);border-radius:3px;background:none;color:var(--pale);text-decoration:none;line-height:1.2}.go .m{background:var(--gold);color:#1b1430;font-weight:700}
+#ch{position:fixed;z-index:4;left:122px;right:0;top:calc(12px + var(--st));display:flex;gap:8px;overflow-x:auto;padding:2px 12px 6px 4px;scrollbar-width:none;pointer-events:none}#ch button{pointer-events:auto;flex:none;height:44px;padding:0 15px;border-radius:22px;border:1px solid var(--gold);background:var(--deep)}#ch [aria-pressed=true]{background:var(--gold);color:#1b1430;font-weight:700}
+#bi{position:fixed;z-index:7;inset:0 auto 0 0;width:min(440px,100%);background:var(--deep);border-right:2px solid var(--gold);overflow-y:auto;overscroll-behavior:contain;padding:0 16px 40px}#bh{position:sticky;top:0;display:flex;gap:8px;background:var(--deep);padding:calc(12px + var(--st)) 0 10px}#bq{flex:1;height:46px;border:1px solid var(--gold);border-radius:3px;background:var(--red);color:var(--pale);font:inherit;padding:0 14px}#bq::placeholder{color:#ffd9c0;opacity:1}#bc{border:1px solid var(--gold);border-radius:3px;background:none;padding:0 16px}
+#bl h3{font:700 23px/1.1 Almendra,serif;color:var(--gold);margin:18px 0 4px}#bl button{display:block;width:100%;min-height:44px;text-align:left;background:none;border:0;border-top:1px solid #2f4f96;padding:8px 0}#bl b{font-size:18px}#bl span{display:block;color:#c8d7f7;font-size:16px}#bl em{font-style:normal;color:#c8d7f7;font-size:15px;float:right}
+#card blockquote{margin:12px 0 0;padding:0 0 0 14px;border-left:1px solid var(--gold);font-style:italic;white-space:pre-line}#card a{color:var(--pale)}#card h3{font-size:16px;font-weight:500;color:#ffd9c0;margin:14px 0 0}.cs{display:flex;flex-wrap:wrap;gap:2px 16px}.cs a{display:inline-flex;align-items:center;min-height:36px;font-size:16px}
+@media(min-width:900px){#bi{width:440px}}
 #fr{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9;background:var(--sea)}
 @media(min-width:900px){.cv{width:62px;height:92px;margin:-46px 0 0 -31px}#hd{right:auto;top:auto;bottom:calc(214px + var(--sb));left:16px;border:2px solid var(--gold);padding:12px 24px 12px 16px}#rw{justify-content:safe center}#card{max-height:calc(100% - 100px)}}
 @media(max-height:620px){.bk{width:72px}.bk span{height:107px}}
 </style>
-<button id="bb" hidden>‹ Library</button><section id="card" aria-live="polite" hidden></section>
+<button id="bb" hidden>‹ Library</button><nav id="ch" aria-label="Map layers" hidden><button id="ib">Index</button><button data-k="T" aria-pressed="true">Places</button><button data-k="P" aria-pressed="true">Peoples</button><button data-k="M" aria-pressed="true">Land and water</button></nav>
+<aside id="bi" aria-label="Index" hidden><div id="bh"><input id="bq" type="search" placeholder="Search this book" aria-label="Search this book" autocomplete="off"><button id="bc">Close</button></div><div id="bl"></div></aside><section id="card" aria-live="polite" hidden></section>
 <script>{
 const B=@@BOOKS@@,W=3600,H=2294,$=i=>document.getElementById(i),st=$('st'),map=$('map'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,NS='http://www.w3.org/2000/svg';
 /* original jackets, drawn for this library */
@@ -82,7 +96,7 @@ function add(b){for(const c of b.k==='places'?[]:['rc','rt']){const p=document.c
 B.forEach(add);
 function hot(id){if(cur)return;map.classList.toggle('hot',!!id);map.querySelectorAll('[data-b]').forEach(p=>p.classList.toggle('on',p.dataset.b===id))}
 /* view */
-let cur=null,stop_=-1,v={x:0,y:0,k:.1},raf=0,an=0,ok=0;const MX=26,bx=()=>({w:st.clientWidth,h:st.clientHeight});
+let cur=null,sel=null,stop_=-1,lay={T:1,P:1,M:1},v={x:0,y:0,k:.1},raf=0,an=0,ok=0;const MX=26,bx=()=>({w:st.clientWidth,h:st.clientHeight});
 const room=()=>{const b=bx();if(!cur){const t=innerWidth<900?$('hd').offsetHeight:0;return{x:0,y:t,w:b.w,h:b.h-t-$('sh').offsetHeight}}const c=$('card');return b.w>=900?{x:460,y:20,w:b.w-500,h:b.h-40}:{x:24,y:74,w:b.w-60,h:b.h-c.offsetHeight-100}};
 function relax(){const b=bx(),cw=b.w>=900?70:51,ch=b.w>=900?100:74,p=B.map(q=>({x:q.x*v.k,y:q.y*v.k,ax:q.x*v.k,ay:q.y*v.k})),xl=cw/2+4,xh=W*v.k-cw/2-4;
  for(let n=0;n<260;n++){for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){const a=p[i],c=p[j],dx=c.x-a.x||.1,dy=c.y-a.y||.1,ox=cw-Math.abs(dx),oy=ch-Math.abs(dy);if(ox>0&&oy>0){if(ox/cw<oy/ch){const m=ox/2*Math.sign(dx);a.x-=m;c.x+=m}else{const m=oy/2*Math.sign(dy);a.y-=m;c.y+=m}}}
@@ -92,8 +106,14 @@ const cx2=document.createElement('canvas').getContext('2d');
 function draw(){raf=0;const b=bx(),mn=Math.min(b.w/W,cur?.05:1);v.k=Math.min(MX,Math.max(cur?.06:b.w/W*.98,v.k));const w=b.w/v.k,h=b.h/v.k;v.x=w>=W?(W-w)/2:Math.min(W-w*.5,Math.max(-w*.5,v.x));v.y=Math.min(H-h*.35,Math.max(-h*.65,v.y));
  map.setAttribute('viewBox',`${v.x} ${v.y} ${w} ${h}`);const sx=x=>(x-v.x)*v.k,sy=y=>(y-v.y)*v.k;
  if(!cur){if(Math.abs(v.k/ok-1)>.01){ok=v.k;relax()}let l='';for(const q of B){const x=sx(q.x),y=sy(q.y);q.el.style.transform=`translate(${x+q.ox}px,${y+q.oy}px)`;if(Math.hypot(q.ox,q.oy)>12)l+=`<path d="M${x} ${y}L${x+q.ox} ${y+q.oy}" stroke="#1b1430" stroke-width="3.400"/><path d="M${x} ${y}L${x+q.ox} ${y+q.oy}" stroke="#fff3cf" stroke-width="1.600"/><circle cx="${x}" cy="${y}" r="4" fill="#fff3cf" stroke="#1b1430" stroke-width="1.500"/>`}$('ld').innerHTML=l}
- else{const done=[];const L=cur.s.filter(s=>s.el),o=[...L].sort((a,c)=>(c===cur.s[stop_])-(a===cur.s[stop_]));for(const s of L)done.push([sx(s.x)-9,sy(s.y)-9,sx(s.x)+9,sy(s.y)+9]);
-  for(const s of o){const x=sx(s.x),y=sy(s.y);s.el.style.transform=`translate(${x}px,${y}px)`;const t=[[x+12,y-11,x+16+s.w,y+11],[x-16-s.w,y-11,x-12,y+11]],f=t.findIndex(r=>r[2]<b.w-2&&r[0]>2&&!done.some(d=>d[0]<r[2]&&d[2]>r[0]&&d[1]<r[3]&&d[3]>r[1]));s.el.classList.toggle('q',f<0);s.el.classList.toggle('l',f===1);if(f>=0)done.push(t[f])}}}
+ else{const done=[],dot=[],on0=cur.s[stop_],on=on0&&(on0.el?on0:cur.s.find(a=>a.el&&a.i===on0.i)),L=cur.s.filter(s=>s.el).sort((a,c)=>(c===on)-(a===on)),hit=(r,l)=>l.some(d=>d[0]<r[2]&&d[2]>r[0]&&d[1]<r[3]&&d[3]>r[1]);
+  const label=(s,x,y,must,g)=>{const t=[[x+g,y-11,x+g+4+s.w,y+11],[x-g-4-s.w,y-11,x-g,y+11]],f=t.findIndex(r=>r[2]<b.w-2&&r[0]>2&&!hit(r,done)),n=f<0&&must?0:f;s.el.classList.toggle('q',n<0);s.el.classList.toggle('l',n===1);if(n>=0)done.push(t[n]);return n};
+  if(sel){const x=sx(sel.x),y=sy(sel.y);done.push([x-10,y-10,x+10,y+10])}
+  for(const s of L){const x=sx(s.x),y=sy(s.y),r=[x-10,y-10,x+10,y+10],c=s!==on&&hit(r,dot);s.el.style.transform=`translate(${x}px,${y}px)`;s.el.classList.toggle('s',c);s.sm=c;dot.push(r);done.push(c?[x-4,y-4,x+4,y+4]:r)}
+  for(const s of L)if(!s.sm)label(s,sx(s.x),sy(s.y),s===on,12);else s.el.classList.add('q');
+  for(const p of cur.o||[]){const x=sx(p.x),y=sy(p.y),me=p===sel,out=x<-60||y<-20||x>b.w+60||y>b.h+20;let ok=!out&&(me||lay[p.k==='P'?'P':'MW'.includes(p.k)?'M':'T']);
+   if(ok){if(p.k==='P'){const r=[x-p.w/2-3,y-11,x+p.w/2+3,y+11];ok=me||!hit(r,done)&&!hit(r,dot);if(ok){done.push(r);p.el.classList.remove('q')}}else{const r=[x-7,y-7,x+7,y+7];ok=me||!hit(r,done)&&!hit(r,dot);if(ok){const n=label(p,x,y,me,8);if(n<0&&!me)ok=false;else dot.push(r)}}}
+   p.el.classList.toggle('off',!ok);if(ok)p.el.style.transform=`translate(${x}px,${y}px)`}}}
 const req=()=>{raf||(raf=requestAnimationFrame(draw))},halt=()=>cancelAnimationFrame(an);
 function zoom(f,cx,cy){const k=Math.min(MX,Math.max(.05,v.k*f));v.x+=cx/v.k-cx/k;v.y+=cy/v.k-cy/k;v.k=k;req()}
 function fly(x,y,k,o,then){halt();const mx=o.x+o.w/2,my=o.y+o.h/2,a={...v},ax=a.x+mx/a.k,ay=a.y+my/a.k,t0=performance.now(),d=calm?1:850;const f=t=>{let u=Math.min(1,Math.max(0,(t-t0)/d));u=u*u*(3-2*u);v.k=a.k*(k/a.k)**u;const q=a.k===k?u:(1/a.k-1/v.k)/(1/a.k-1/k);v.x=ax+(x-ax)*q-mx/v.k;v.y=ay+(y-ay)*q-my/v.k;draw();if(u<1)an=requestAnimationFrame(f);else then?.()};an=requestAnimationFrame(f)}
@@ -106,25 +126,38 @@ const btn=(t,f,c)=>{const e=mk('button',t,c);e.onclick=f;return e};
 function sheet(){const b=cur,c=$('card'),L=b.s.filter(s=>s.n),s=b.s[stop_],i=L.indexOf(s);c.textContent='';c.hidden=false;c.scrollTop=0;const h=mk('div',null,'h'),j=mk('div');j.innerHTML=jacket(b);const r=mk('div');h.append(j,r);
  if(s)r.append(mk('h2',s.n),mk('p',`Stop ${i+1} of ${L.length}`,'k'),mk('p',s.t));else r.append(mk('h2',b.t),mk('p',`${b.a}, ${b.yr}`,'k'),mk('p',b.n));
  const g=mk('div',null,'go');if(b.atlas)g.append(btn('Open the full atlas',atlas,'m'));else{if(s&&i>0)g.append(btn('Back',()=>visit(L[i-1])));if(i<L.length-1)g.append(btn(s?'Next stop':b.k==='places'?'Tour the places':'Follow the route',()=>visit(L[i+1]),'m'));if(s)g.append(btn(b.k==='places'?'All places':'Whole route',()=>visit(null)))}
- if(b.u&&!s||b.u&&i===L.length-1){const a=mk('a',b.ul||'Find the full text');a.href=b.u;a.target='_blank';a.rel='noopener';g.append(a)}c.append(h,g)}
-function visit(s){stop_=s?cur.s.indexOf(s):-1;cur.s.forEach(a=>a.el?.classList.toggle('on',a===s));sheet();if(!s)return fitBox(cur.s);const n=cur.s.filter(a=>a.n),d=Math.min(...n.filter(a=>a!==s).map(a=>Math.hypot(a.x-s.x,a.y-s.y)).filter(q=>q>3)),o=room();fly(s.x,s.y,Math.min(MX,Math.max(.5,Math.min(o.w,o.h)*.42/d)),o)}
+ if(b.u&&!s||b.u&&i===L.length-1){const a=mk('a',b.ul||'Find the full text');a.href=b.u;a.target='_blank';a.rel='noopener';g.append(a)}c.append(h,g);if(s&&b.p&&s.i!=null)c.append(detail(b.p[s.i]))}
+const KN={T:'Town or port',P:'People',W:'Water',M:'Land or mountain',E:'Where it happened'};
+function detail(p){const f=document.createDocumentFragment(),ext=(t,u)=>{if(!u)return mk('span',t);const a=mk('a',t);a.href=u;a.target='_blank';a.rel='noopener';return a};
+ if(p.q){const q=mk('blockquote',(/^[“"]/.test(p.q)?p.q:'“'+p.q+'”').replace(/ \/ /g,'\n')),k=mk('p',null,'k');k.append(ext(p.qc,p.qu));f.append(q,k)}
+ if(p.c){f.append(mk('h3',cur.id==='ibn-battuta'?`Named about ${p.c} ${p.c===1?'time':'times'} in the Arabic text`:cur.id==='lewis-clark'?`Named on ${p.nch} ${p.nch===1?'day':'days'} of the journals`:`Named ${p.c} ${p.c===1?'time':'times'}, in ${p.nch} ${p.nch===1?'chapter':'chapters'}`));if(p.ch){const d=mk('div',null,'cs');d.append(...p.ch.map(([t,u])=>ext(t,u)));if(p.nch>p.ch.length)d.append(mk('span','and '+(p.nch-p.ch.length)+' more'));f.append(d)}}
+ return f}
+function pick(p,far){const s=cur.s.find(s=>s.i===cur.p.indexOf(p));if(s)return visit(s);unsel();stop_=-1;cur.s.forEach(a=>a.el?.classList.remove('on'));sel=p;p.el.classList.add('on');const c=$('card');c.textContent='';c.scrollTop=0;const g=mk('div',null,'go');g.append(btn('Whole route',()=>visit(null)));c.append(mk('h2',p.n),mk('p',KN[p.k],'k'),mk('p',p.g+'.'),detail(p),g);const o=room();if(far)fly(p.x,p.y,Math.max(v.k,Math.min(MX,o.w/140)),o);else req()}
+const unsel=()=>{sel?.el?.classList.remove('on');sel=null};
+async function rich(b){if(!b.ax||b.p){if(b.p)dress(b);return}try{const d=await(await fetch(`atlas/${b.id}.json`)).json();b.p=d.p;if(cur===b){dress(b);if(stop_>=0)sheet();draw()}}catch{}}
+function dress(b){const on=new Set(b.s.map(s=>s.i));b.o=b.p.filter((p,i)=>!on.has(i)).sort((a,c)=>c.c-a.c);for(const p of b.o){p.w=cx2.measureText(p.n).width;const e=mk('button',null,'sp pl k'+p.k);e.append(mk('i'),mk('b',p.n));e.setAttribute('aria-label',p.n);p.el=e;$('pins').append(e)}$('ch').hidden=false}
+const nm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function index(){const q=nm($('bq').value.trim()),l=$('bl');l.textContent='';let n=0;for(const [t,ks] of [['Places','TE'],['Peoples','P'],['Land and water','MW']]){const it=cur.p.filter(p=>ks.includes(p.k)&&(!q||nm(p.n+' '+p.g+' '+(p.q||'')).includes(q))).sort((a,c)=>(nm(c.n).startsWith(q)-nm(a.n).startsWith(q))||a.n.localeCompare(c.n));if(!it.length)continue;l.append(mk('h3',t));for(const p of it){n++;const e=btn(null,()=>{$('bi').hidden=true;pick(p,true)});if(p.c)e.append(mk('em',cur.id==='lewis-clark'?p.nch+(p.nch===1?' day':' days'):p.c+(p.c===1?' mention':' mentions')));e.append(mk('b',p.n),mk('span',p.g+'.'));l.append(e)}}if(!n)l.append(mk('p','Nothing matches in this book.'))}
+$('ib').onclick=()=>{$('bq').value='';$('bi').hidden=false;$('bi').scrollTop=0;index()};$('bc').onclick=()=>$('bi').hidden=true;$('bq').oninput=index;
+$('ch').querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{const o=lay[e.dataset.k]^=1;e.setAttribute('aria-pressed',!!o);req()});
+function visit(s){unsel();stop_=s?cur.s.indexOf(s):-1;cur.s.forEach(a=>a.el?.classList.toggle('on',!!s&&(a===s||a.i!=null&&a.i===s.i)));sheet();if(!s)return fitBox(cur.s);const n=cur.s.filter(a=>a.n),d=Math.min(...n.filter(a=>a!==s).map(a=>Math.hypot(a.x-s.x,a.y-s.y)).filter(q=>q>3)),o=room();fly(s.x,s.y,Math.min(MX,Math.max(.5,Math.min(o.w,o.h)*.42/d)),o)}
 function atlas(){if($('fr'))return;const f=mk('iframe');f.id='fr';f.title='The Golden Trade of the Moors atlas';f.src='golden.html#library';document.body.append(f)}
 function open(b){close_();cur=b;stop_=-1;document.body.dataset.v='book';for(const i of['hd','sh'])$(i).hidden=true;$('bb').hidden=false;B.forEach(q=>q.el.hidden=true);$('ld').innerHTML='';map.classList.add('hot','bk1');map.querySelectorAll('[data-b]').forEach(p=>p.classList.toggle('on',p.dataset.b===b.id));
- cx2.font="700 16px 'Alegreya Sans',sans-serif";let n=0;for(const s of b.s)if(s.n){n++;s.w=cx2.measureText(s.n).width;const e=mk('button',null,'sp');e.append(mk('i',n),mk('b',s.n));e.setAttribute('aria-label',s.n);s.el=e;$('pins').append(e)}
- sheet();fitBox(b.s,b.atlas?()=>{if(cur===b)atlas()}:null)}
-function close_(){if(cur){cur.s.forEach(s=>{s.el?.remove();s.el=null});cur=null;map.classList.remove('bk1')}$('fr')?.remove()}
+ cx2.font="700 16px 'Alegreya Sans',sans-serif";let n=0;const done=new Set;for(const s of b.s)if(s.n){n++;if(s.i!=null){if(done.has(s.i))continue;done.add(s.i)}s.w=cx2.measureText(s.n).width;const e=mk('button',null,'sp');e.append(mk('i',n),mk('b',s.n));e.setAttribute('aria-label',s.n);s.el=e;$('pins').append(e)}
+ sheet();rich(b);fitBox(b.s,b.atlas?()=>{if(cur===b)atlas()}:null)}
+function close_(){if(cur){cur.s.forEach(s=>{s.el?.remove();s.el=null});for(const p of cur.o||[]){p.el?.remove();p.el=null}cur.o=null;sel=null;cur=null;$('ch').hidden=true;$('bi').hidden=true;map.classList.remove('bk1')}$('fr')?.remove()}
 function shut(){close_();$('card').hidden=true;$('bb').hidden=true;for(const i of['hd','sh'])$(i).hidden=false;B.forEach(q=>q.el.hidden=false);hot(null);home()}
 const go=id=>{if(location.hash.slice(1)===id)route();else location.hash=id};
 function route(){const b=B.find(b=>b.id===location.hash.slice(1));if(b){if(b!==cur)open(b)}else if(cur)shut()}
 addEventListener('hashchange',route);const back=()=>{location.hash='shelf'};$('bb').onclick=back;
-addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)back()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cur){if(!$('bi').hidden)$('bi').hidden=true;else back()}});
 /* the atlas asks its library to go back, or to open a book link */
 addEventListener('message',e=>{const f=$('fr');if(!f||e.source!==f.contentWindow)return;if(e.data==='library')back();else if(typeof e.data==='string'&&/^https:\/\/(archive\.org|books\.google\.com)\//.test(e.data)){const a=mk('a');a.href=e.data;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}});
 /* touch and mouse */
 const pt=new Map;let mv=0,down=null,lt=[0,0,0];
 st.addEventListener('pointerdown',e=>{halt();if(!pt.size){mv=0;down=e.target}else mv=99;pt.set(e.pointerId,[e.clientX,e.clientY]);st.setPointerCapture(e.pointerId)});
 st.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY],dx=n[0]-o[0],dy=n[1]-o[1];if(pt.size===1){mv+=Math.abs(dx)+Math.abs(dy);if(mv>6){v.x-=dx/v.k;v.y-=dy/v.k;req()}}else{const q=[...pt].find(a=>a[0]!==e.pointerId)[1],d=(a,c)=>Math.hypot(a[0]-c[0],a[1]-c[1])||1;v.x-=dx/2/v.k;v.y-=dy/2/v.k;zoom(d(n,q)/d(o,q),(n[0]+q[0])/2,(n[1]+q[1])/2)}pt.set(e.pointerId,n)});
-function tap(t){const c=t?.closest?.('.cv'),s=t?.closest?.('.sp');if(c)go(c.dataset.b);else if(s)visit(cur.s.find(a=>a.el===s));return c||s}
+function tap(t){const c=t?.closest?.('.cv'),s=t?.closest?.('.sp');if(c)go(c.dataset.b);else if(s){const p=(cur.o||[]).find(p=>p.el===s);p?pick(p):visit(cur.s.find(a=>a.el===s))}return c||s}
 const up=e=>{if(!pt.delete(e.pointerId)||pt.size||e.type==='pointercancel'||mv>8)return;if(tap(down))return;const t=e.timeStamp;if(t-lt[0]<320&&Math.hypot(e.clientX-lt[1],e.clientY-lt[2])<30){zoom(2,e.clientX,e.clientY);lt=[0,0,0]}else lt=[t,e.clientX,e.clientY]};
 st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);st.addEventListener('click',e=>{if(e.detail===0)tap(e.target)});
 st.addEventListener('wheel',e=>{e.preventDefault();halt();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)),e.clientX,e.clientY)},{passive:false});

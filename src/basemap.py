@@ -18,7 +18,7 @@ open('cache/land.txt', 'w').write(d)
 r = ''
 for x in load('ne_50m_rivers_lake_centerlines'):
     if x['properties'].get('scalerank', 9) <= 4 and x['geometry']:
-        g = shape(x['geometry']).simplify(.1)
+        g = shape(x['geometry']).simplify(.03)
         for l in getattr(g, 'geoms', [g]):
             if len(l.coords) > 1: r += line(l.coords)
 open('cache/riv.txt', 'w').write(r)

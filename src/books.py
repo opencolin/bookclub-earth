@@ -78,7 +78,7 @@ New York|40.71|-74.01|The liner has left 45 minutes earlier.
 Queenstown|51.85|-8.29|Now Cobh. The ship has burned its own woodwork for fuel.
 Liverpool|53.41|-2.99|Fix arrests Fogg within reach of success.'''),
 dict(id='beagle',t='The Voyage of the Beagle',a='Charles Darwin',y='1839',tl=['The Voyage','of the','Beagle'],c='#3f7f86',f='#fff3cf',m='tortoise',at=(-6,-88),u=GB+'944',ul='Read free at Project Gutenberg',
-n='Five years as a ship\'s naturalist, and the observations that later fed the theory of evolution. The route here is simplified.',s='''Plymouth|50.37|-4.14|27 December 1831. HMS Beagle sails.
+n='Five years as a ship\'s naturalist, and the observations that later fed the theory of evolution.',s='''Plymouth|50.37|-4.14|27 December 1831. HMS Beagle sails.
 Cape Verde|14.92|-23.5|His first geology ashore, at Santiago.
 Bahia|-12.97|-38.5|February 1832. His first tropical forest.
 Rio de Janeiro|-22.91|-43.17|Months of collecting, and a horror of slavery.
@@ -107,7 +107,7 @@ St Helena|-15.96|-5.71|July 1836. He walks the island's volcanic hills.
 -|5|-25|
 -|38|-25|
 Falmouth|50.15|-5.07|2 October 1836. Home.'''),
-dict(id='odyssey',t='The Odyssey',a='Homer',y='c. 700 BC',tl=['The','Odyssey'],c='#c4552d',f='#1b1430',m='ship',at=(38.4,20.7),u=GB+'1727',ul="Read Butler's translation free",
+dict(id='odyssey',t='The Odyssey',a='Homer',y='c. 700 BC',tl=['The','Odyssey'],c='#c4552d',f='#1b1430',m='ship',at=(38.4,20.7),u='https://standardebooks.org/ebooks/homer/the-odyssey/william-cullen-bryant/text',ul="Read Bryant's translation free",
 n='Odysseus spends ten years getting home from Troy. Most of these places are later tradition, not settled geography.',s='''Troy|39.96|26.24|The war is over. The fleet heads home.
 Ismaros|40.88|25.5|A raid on the Cicones goes badly.
 -|36.2|23|
@@ -131,7 +131,7 @@ Lemhi Pass|44.97|-113.44|August 1805. Lewis crosses the Continental Divide.
 Lolo Trail|46.55|-114.8|Snow and hunger in the Bitterroots, then help from the Nez Perce.
 Celilo Falls|45.65|-120.97|The great fishery on the Columbia.
 Fort Clatsop|46.13|-123.88|A wet winter by the Pacific before the return in 1806.'''),
-dict(id='narrow-road',t='The Narrow Road to the Deep North',a='Matsuo Bashō',y='1702',tl=['The Narrow','Road to the','Deep North'],c='#e9e2cf',f='#23306b',m='moon',at=(38,143),u='https://openlibrary.org/search?q=basho+narrow+road',ul='Find a translation on Open Library',
+dict(id='narrow-road',hide=1,t='The Narrow Road to the Deep North',a='Matsuo Bashō',y='1702',tl=['The Narrow','Road to the','Deep North'],c='#e9e2cf',f='#23306b',m='moon',at=(38,143),u='https://openlibrary.org/search?q=basho+narrow+road',ul='Find a translation on Open Library',
 n='In 1689 the poet sells his house and walks through northern Japan, writing haiku and prose along the way.',s='''Edo|35.68|139.79|Spring 1689. Bashō leaves Fukagawa with his friend Sora.
 Nikkō|36.75|139.6|He visits the shrine among new green leaves.
 Shirakawa|37.05|140.2|The old barrier that marks the start of the north.
@@ -155,5 +155,7 @@ Stromness|-54.16|-36.71|Three of them cross the mountains and reach a whaling st
 -|-53|-45|
 Punta Arenas|-53.16|-70.91|Base for the rescue. The Yelcho collects all 22 men on 30 August 1916.'''),
 ]
+# Books stay hidden until a complete, freely readable text has been checked.
+B=[b for b in B if not b.get('hide')]
 for b in B:
     b['s']=[(lambda p:dict(n='' if p[0]=='-' else p[0],la=float(p[1]),lo=float(p[2]),t=p[3]))(l.split('|')) for l in b['s'].splitlines()]
