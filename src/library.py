@@ -12,7 +12,7 @@ for b in B:
     for s in b['s'] if 'ax' not in b else []: s['x'],s['y']=round(X(s.pop('lo')),1),round(Y(s.pop('la')),1)
     b['x'],b['y']=round(X(b['at'][1]),1),round(Y(b['at'][0]),1); del b['at']
 T=r'''<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>The map library</title>
+<html lang="en"><head><meta charset="utf-8"><title>Book Club Earth</title>
 <meta name="claude:search" content="A library of travel and history books shown on a world map. Covers are pinned where each story takes place, with a shelf to browse below. Tap a book to open its map, follow the route stop by stop and find the full text. Includes a full atlas for The Golden Trade of the Moors. Ultramarine seas and saffron land, like an old sea chart.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,500&family=Almendra:ital,wght@0,400;0,700;1,400&display=swap">
@@ -47,7 +47,7 @@ h1,h2{font-family:Almendra,serif;color:var(--gold);line-height:1.08;margin:0}
 #rw{display:flex;gap:14px;overflow-x:auto;padding:4px 16px 8px;scroll-snap-type:x proximity;scroll-padding:16px;scrollbar-width:none}
 .bk{flex:none;width:104px;padding:0;border:0;background:none;scroll-snap-align:start;text-align:left}.bk span{display:block;height:154px;transition:transform .2s}.bk:hover span,.bk:focus-visible span{transform:translateY(-5px)}
 </style>
-<header id="hd"><div><h1>The map library</h1><p>Every book is a journey.</p></div><button id="ab">Add your book</button></header>
+<header id="hd"><div><h1>Book Club Earth</h1><p>Every book is a journey.</p></div><button id="ab">Add your book</button></header>
 <dialog id="dg" aria-labelledby="dt"><form id="fm"><h2 id="dt">Add your book</h2><p id="dm">Photograph the front cover. We work out which book it is, research where it goes, and draw its map.</p><label id="pl" for="ph"><img id="pv" alt="" hidden><span id="pt">Take or choose a photo</span></label><input id="ph" type="file" accept="image/*"><p class="k" id="dk">Your photo is only used to identify the book. We delete it afterwards and draw a new cover.</p><div class="go"><button id="sb" class="m" disabled>Make the map</button><a id="gh" class="m" target="_blank" rel="noopener" href="https://github.com/opencolin/bookclub-earth/issues/new?title=Add%20a%20book%3A%20&amp;body=Title%3A%20%0AAuthor%3A%20%0AWhere%20it%20goes%3A%20">Suggest a book</a><button id="cl" type="button">Close</button></div></form></dialog>
 <button id="pg" hidden aria-live="polite"></button>
 <nav id="sh" aria-label="Bookshelf"><div id="rw"></div></nav>
