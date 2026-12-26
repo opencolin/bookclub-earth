@@ -1,0 +1,33 @@
+README.md
+  s_03fe5aa264067a::t_e178f364063fe6 17,19
+lib/archive.js
+  s_03fe5aa264067a::t_316bc341ba8d65 3,7,9,13,20-23
+lib/book.js
+  s_03fe5aa264067a::t_7245172499eab0 99-100,116
+public/index.html
+  s_03fe5aa264067a::t_efeffcdf14db71 50-51,344,357-359,394,409-410,415-416,455
+src/books.py
+  s_03fe5aa264067a::t_5cc6249ae03fd5 4
+src/library.py
+  s_03fe5aa264067a::t_4cf071edf63039 33-34,54,67-69,112-113,118-119,158
+test/books.test.js
+  s_03fe5aa264067a::t_cd28376e54f7ff 47,150-156
+trigger/books.ts
+  s_03fe5aa264067a::t_ff98b05be3ec8f 94-95,101-117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "74a44a28b22d5193ff52784334ee6845eea97d34",
+  "prompts": {},
+  "sessions": {
+    "s_03fe5aa264067a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0896d6b2-86da-45d1-a034-d2954602795e",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
