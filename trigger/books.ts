@@ -1,14 +1,37 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { AbortTaskRunError, logger, metadata, task } from '@trigger.dev/sdk';
 import { Declined, checkStops, readCover, research } from '../lib/agent.js';
-import { bookId, isShown, isStatic, toBook } from '../lib/book.js';
+import { findCopy } from '../lib/archive.js';
+import { POINTS, bookId, isShown, isStatic, toBook } from '../lib/book.js';
 import { deletePhoto, getPhoto, readJson, remove, writeJson } from '../lib/store.js';
 
 const MODEL = process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-5-6';
 const stage = (s: string) => metadata.set('stage', s);
 const safeId = (id: string) => { if (!/^[a-z0-9-]{3,80}$/.test(id)) throw new AbortTaskRunError('Bad book id'); return id; };
+// A refusal is an answer, not a fault: say so once instead of failing and running the task again.
+const declined = <T,>(p: Promise<T>) => p.catch((e) => { if (e instanceof Declined) return null; throw e; });
 
-/** Cover photo in, finished map out. */
+/** Research a book, check its places, find a copy readers can open, and assemble the atlas. Null when the model declines the book. */
+async function compose(client: Anthropic, title: string, author: string) {
+  const deadline = AbortSignal.timeout(10 * 60_000); // research must stop early enough for the checks to fit in maxDuration
+  stage(`Researching ${title}`);
+  const draft = await declined(research(client, MODEL, title, author, () => { metadata.increment('turns', 1); }, deadline)
+    // A second attempt cannot fix these, and it would pay for the whole book again.
+    .catch((e) => { throw deadline.aborted ? new AbortTaskRunError('Research ran out of time') : /No valid map/.test(String(e?.message)) ? new AbortTaskRunError(e.message) : e; }));
+  if (!draft) return null;
+  if (!draft.mappable) return { draft, book: null, checked: 0, far: 0 };
+
+  stage('Checking the places');
+  // Only a place with one spot on the ground can be checked. Two books may be in the works at once, so each asks at half the pace the service allows.
+  const points = draft.places.filter((p) => POINTS.includes(p.kind));
+  const { stops, checked, far } = await checkStops(points, { limit: 40, wait: 2200 });
+  const fixed = new Map(points.map((p, i) => [p, stops[i]]));
+  const copy = await findCopy(draft.title, draft.author);
+  logger.info('Places checked', { places: draft.places.length, routes: draft.routes.length, chapters: draft.chapters.length, checked, far, copy: copy?.ia ?? null });
+  return { draft, book: toBook({ ...draft, places: draft.places.map((p) => fixed.get(p) ?? p) }, copy ?? {}), checked, far };
+}
+
+/** Cover photo in, finished atlas out. */
 export const addBook = task({
   id: 'add-book',
   queue: { concurrencyLimit: 2 },
@@ -18,11 +41,8 @@ export const addBook = task({
     const image = await getPhoto(photo);
     if (!image) throw new AbortTaskRunError('The photo is gone');
 
-    const deadline = AbortSignal.timeout(10 * 60_000); // research must stop early enough for the place checks to fit in maxDuration
     // Cleaning up must never fail a finished book. A photo that survives this expires within a day.
     const done = async <T,>(r: T) => { await deletePhoto(photo).catch((e) => logger.warn('Photo not deleted', { photo, error: String(e) })); return r; };
-    // A refusal is an answer, not a fault: say so once instead of failing and running the task again.
-    const declined = <T,>(p: Promise<T>) => p.catch((e) => { if (e instanceof Declined) return null; throw e; });
     const seen = await declined(readCover(client, MODEL, image as never));
     if (!seen) return done({ state: 'rejected', why: 'That one is not a fit for the library.' } as const);
     logger.info('Cover read', seen);
@@ -38,23 +58,16 @@ export const addBook = task({
     const waiting = await readJson(`review/${known}.json`);
     if (waiting) return done({ state: 'held', title: waiting.t } as const);
 
-    stage(`Researching ${seen.title}`);
-    const draft = await declined(research(client, MODEL, seen.title, seen.author, () => { metadata.increment('turns', 1); }, deadline)
-      // A second attempt cannot fix these, and it would pay for the whole book again.
-      .catch((e) => { throw deadline.aborted ? new AbortTaskRunError('Research ran out of time') : /No valid map/.test(String(e?.message)) ? new AbortTaskRunError(e.message) : e; }));
-    if (!draft) return done({ state: 'rejected', why: 'That one is not a fit for the library.' } as const);
-    if (!draft.mappable) return done({ state: 'rejected', why: `We could not find enough real places in ${draft.title} to make a map.` } as const);
-
-    stage('Checking the places');
-    const { stops, checked, far } = await checkStops(draft.stops);
-    logger.info('Places checked', { stops: draft.stops.length, checked, far });
-    const book = toBook({ ...draft, stops });
+    const made = await compose(client, seen.title, seen.author);
+    if (!made) return done({ state: 'rejected', why: 'That one is not a fit for the library.' } as const);
+    const { draft, book, checked, far } = made;
+    if (!book) return done({ state: 'rejected', why: `We could not find enough real places in ${draft.title} to make a map.` } as const);
     if (book.id !== coverId) await writeJson(`alias/${coverId}.json`, { id: book.id });
     const again = await readJson(`books/${book.id}.json`);
     if (again) return done({ state: 'done', book: again } as const);
 
     // Anything doubtful waits for a person. So does everything if REVIEW_ALL is on.
-    const doubt = seen.confidence !== 'high' || far > Math.max(1, checked * 0.25) || book.src.length === 0;
+    const doubt = seen.confidence !== 'high' || far > Math.max(2, checked * 0.25) || book.src.length === 0;
     if (doubt || process.env.REVIEW_ALL === 'true') {
       await writeJson(`review/${book.id}.json`, book);
       logger.warn('Held for review', { id: book.id, confidence: seen.confidence, checked, far, sources: book.src });
@@ -65,6 +78,23 @@ export const addBook = task({
     return done({ state: 'done', book } as const);
   },
   onFailure: async ({ payload }) => { await deletePhoto(payload.photo).catch(() => {}); },
+});
+
+/** Run from the Trigger.dev dashboard to map a book again to the current standard. It keeps its id and its place, in the library or in review. */
+export const remapBook = task({
+  id: 'remap-book',
+  queue: { concurrencyLimit: 1 },
+  run: async ({ id }: { id: string }) => {
+    const where = (await readJson(`books/${safeId(id)}.json`)) ? 'books' : 'review';
+    const old = await readJson(`${where}/${id}.json`);
+    if (!old) throw new AbortTaskRunError('No such book');
+    const made = await compose(new Anthropic(), old.t, old.a);
+    if (!made?.book) throw new AbortTaskRunError('The book could not be mapped again. The old map is unchanged.');
+    stage('Adding it to the library');
+    const book = { ...made.book, id };
+    await writeJson(`${where}/${id}.json`, book);
+    return { remapped: id, in: where, places: book.p.length, routes: book.rt.length, chapters: book.ch?.length ?? 0, copy: 'ia' in book ? book.ia : null, checked: made.checked, far: made.far };
+  },
 });
 
 /** Run from the Trigger.dev dashboard to publish a book that was held. */
