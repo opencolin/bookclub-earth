@@ -14,9 +14,9 @@ Tap **Add a book** on the site and photograph a cover. Behind it:
 1. `api/submit.js` checks the photo, applies daily limits, stores it privately and starts a [Trigger.dev](https://trigger.dev) run.
 2. `trigger/books.ts` runs the `add-book` task. Claude reads the cover, researches the book with web search and files a structured map.
 3. The map is validated (`lib/book.js`) and its coordinates are compared with OpenStreetMap. Clear cases are published. Doubtful ones wait in review.
-4. The photo is deleted. The cover on the map is an original drawing, never the photo.
+4. The photo is deleted. The cover on the map is the book's published cover from Open Library when it has one, and an original drawing otherwise. It is never the photo.
 
-Run `approve-book` or `remove-book` with `{ "id": "..." }` from the Trigger.dev dashboard to publish a held book or take one down.
+Run `approve-book` or `remove-book` with `{ "id": "..." }` from the Trigger.dev dashboard to publish a held book or take one down. `remap-book` maps a book again to the current standard, and `cover-book` looks up its published cover again. Give `cover-book` a `"cover"` as well to choose one by hand: an Open Library cover id, or `0` for the drawn jacket.
 
 ### Set it up
 

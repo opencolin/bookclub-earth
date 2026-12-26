@@ -44,6 +44,7 @@ test('a copy that readers can open becomes the way into the book', () => {
   const b = toBook(Draft.parse(draft), { ia: 'kontiki00heye', lend: true, isbn: '0671726528' });
   assert.deepEqual([b.ia, b.lend, b.u, b.ul, b.isbn], ['kontiki00heye', 1, 'https://archive.org/details/kontiki00heye', 'Open the book', '0671726528']);
   assert.equal(toBook(Draft.parse({ ...draft, full_text_url: 'https://www.gutenberg.org/ebooks/103', isbn: 'none' })).ul, 'Find the full text');
+  assert.equal(toBook(Draft.parse(draft), { cv: 6990953 }).cv, 6990953); assert.ok(!('cv' in toBook(Draft.parse(draft), { cv: '12' }))); assert.ok(!('cv' in b));
 });
 test('markup and off-map coordinates are refused', () => {
   assert.ok(!Draft.safeParse({ ...draft, title: '<img src=x>' }).success);
@@ -146,6 +147,13 @@ test('the copy to open is the same book by the same author, readable before lend
   assert.deepEqual(await findCopy('Kon-Tiki: Across the Pacific by Raft', 'Thor Heyerdahl', { fetch: f(docs) }), { ia: 'kontiki00heye', lend: true, isbn: '9780671726522' });
   assert.match(asked[0], /title=Kon-Tiki&author=Heyerdahl/);
   assert.deepEqual(await findCopy('Kon-Tiki', 'Thor Heyerdahl', { fetch: f([...docs, { title: 'Kon-Tiki', author_name: ['Thor Heyerdahl'], ebook_access: 'public', ia: ['free copy!', 'kontikifree'] }]) }), { ia: 'kontikifree', lend: false, isbn: '9780671726522' });
+  // The cover is the one on the scan's own record, or failing that on the first record of the same book that has one.
+  const shown = [{ ...docs[2], cover_i: 111 }, { ...docs[3], cover_i: 222 }];
+  assert.equal((await findCopy('Kon-Tiki', 'Thor Heyerdahl', { fetch: f(shown) })).cv, 222);
+  assert.equal((await findCopy('Kon-Tiki', 'Thor Heyerdahl', { fetch: f([shown[0], docs[3]]) })).cv, 111);
+  assert.match(asked.at(-1), /cover_i/);
+  assert.deepEqual(await findCopy('Kon-Tiki', 'Thor Heyerdahl', { fetch: f([{ title: 'Kon-Tiki', author_name: ['Thor Heyerdahl'], ebook_access: 'no_ebook', cover_i: 333 }]) }), { cv: 333 });
+  assert.deepEqual(await findCopy('Kon-Tiki', 'Thor Heyerdahl', { fetch: f([{ ...docs[1], cover_i: 444 }, { ...docs[3], cover_i: -1 }]) }), { ia: 'kontiki00heye', lend: true });
   assert.equal(await findCopy('Kon-Tiki', 'Thor Heyerdahl', { fetch: f(docs.slice(0, 2)) }), null);
   assert.equal(await findCopy('Kon-Tiki', 'Thor Heyerdahl', { fetch: async () => { throw new Error('down'); } }), null);
 });

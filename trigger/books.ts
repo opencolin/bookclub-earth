@@ -91,9 +91,27 @@ export const remapBook = task({
     const made = await compose(new Anthropic(), old.t, old.a);
     if (!made?.book) throw new AbortTaskRunError('The book could not be mapped again. The old map is unchanged.');
     stage('Adding it to the library');
-    const book = { ...made.book, id };
+    // A cover the book already has, perhaps chosen by hand, stays.
+    const book = { ...made.book, id, ...(old.cv ? { cv: old.cv } : {}) };
     await writeJson(`${where}/${id}.json`, book);
     return { remapped: id, in: where, places: book.p.length, routes: book.rt.length, chapters: book.ch?.length ?? 0, copy: 'ia' in book ? book.ia : null, checked: made.checked, far: made.far };
+  },
+});
+
+/** Run from the Trigger.dev dashboard as { "id": "..." } to give a book its published cover. It asks Open Library again. Add "cover" to choose one by hand: an Open Library cover id, or 0 for the drawn jacket. */
+export const coverBook = task({
+  id: 'cover-book',
+  run: async ({ id, cover }: { id: string; cover?: number }) => {
+    const where = (await readJson(`books/${safeId(id)}.json`)) ? 'books' : 'review';
+    const book = await readJson(`${where}/${id}.json`);
+    if (!book) throw new AbortTaskRunError('No such book');
+    if (cover !== undefined && !(Number.isInteger(cover) && cover >= 0)) throw new AbortTaskRunError('cover is an Open Library cover id, a whole number, or 0 for the drawn jacket');
+    const cv = cover ?? (await findCopy(book.t, book.a))?.cv;
+    if (cover === undefined && !cv) throw new AbortTaskRunError('Open Library has no cover for this book. Nothing was changed.');
+    const next = { ...book, cv };
+    if (!cv) delete next.cv;
+    await writeJson(`${where}/${id}.json`, next);
+    return { covered: id, in: where, cover: cv || null };
   },
 });
 

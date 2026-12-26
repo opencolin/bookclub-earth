@@ -1,7 +1,7 @@
 GB='https://www.gutenberg.org/ebooks/'
 # stops: name|lat|lon|note   ("-|lat|lon" = unnamed waypoint)
 B=[
-dict(id='golden-trade',t='The Golden Trade of the Moors',a='E. W. Bovill',y='1958',tl=['The Golden','Trade of','the Moors'],c='#8f1734',f='#ffd34d',m='coin',at=(19,1),atlas=1,
+dict(id='golden-trade',t='The Golden Trade of the Moors',a='E. W. Bovill',y='1958',tl=['The Golden','Trade of','the Moors'],c='#8f1734',f='#ffd34d',m='coin',cv=785492,at=(19,1),atlas=1,
 n='Caravans, gold and salt across the Sahara. This one opens the full atlas, with 237 places, trade routes, conflicts and links to the pages.',s='''Fez|34.05|-4.98|
 Sijilmasa|31.28|-4.28|
 Taghaza|23.6|-5|
