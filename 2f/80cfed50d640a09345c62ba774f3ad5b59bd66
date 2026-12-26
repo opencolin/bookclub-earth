@@ -1,0 +1,21 @@
+public/index.html
+  s_03fe5aa264067a::t_d0e37b04d2f608 63,341-342,356-357,365,381,409,429-430,446,453,473,475-486,491,499,505,514,520,523,525-526,538,541
+src/library.py
+  s_03fe5aa264067a::t_ddb7c3d6b16e65 46,51-52,66-67,75,91,112,132-133,149,156,176,178-189,194,202,208,217,223,226,228-229,241,244
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2f80cfed50d640a09345c62ba774f3ad5b59bd66",
+  "prompts": {},
+  "sessions": {
+    "s_03fe5aa264067a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0896d6b2-86da-45d1-a034-d2954602795e",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
