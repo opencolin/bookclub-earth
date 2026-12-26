@@ -1,0 +1,37 @@
+lib/archive.js
+  s_03fe5aa264067a::t_4e85b4225fd113 1-21
+test/books.test.js
+  s_03fe5aa264067a::t_16c24398b0b589 4-5,7,9-14,16-23,29,31,33-46,52-68,90-91,94,98,101,103-107,129,131,138-151
+  s_03fe5aa264067a::t_2588572f615bee 15
+trigger/books.ts
+  s_03fe5aa264067a::t_db361317e6722d 96
+  s_03fe5aa264067a::t_f9b29fb6284c99 4-5,11-12,14-34,61-64,70,83-95,97
+  s_03fe5aa264067a::t_5b2464353168c3 98-99
+lib/book.js
+  s_03fe5aa264067a::t_dbcad8d43594fe 13-20,30-42,47-69,78,90-109,111,114
+  s_03fe5aa264067a::t_6f9a0a793d27aa 12
+  s_03fe5aa264067a::t_17736a1b62b47f 115-117
+  s_03fe5aa264067a::t_0ff41c810c8a90 118-126
+lib/agent.js
+  s_03fe5aa264067a::t_ca985bb53eee74 3,58-68,70-83,86-87,92,94,96-97,102,111,117,119,128-131,134-135,143
+public/index.html
+  s_03fe5aa264067a::t_f1bef14ad809bf 59-63,359-361,379,408,415,435-436,452-453,472-499,501-503,505-507,509-510,514,526,536
+src/library.py
+  s_03fe5aa264067a::t_5c0e5cc066d5a3 42-46,69-71,89,111,118,138-139,155-156,175-202,204-206,208-210,212-213,217,229,239
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a8f6ae6a308f0e5e81b3feba07f5689617d620b4",
+  "prompts": {},
+  "sessions": {
+    "s_03fe5aa264067a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0896d6b2-86da-45d1-a034-d2954602795e",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
